@@ -1,0 +1,1 @@
+{"id":"sample-05","title":"Review a message formatter","tasks":[{"id":"task-1","role":"developer","thread":"worker-2","files":["src/messages.ts"],"attempts":1,"status":"done"}],"events":[{"kind":"file_edit","task":"task-1","timestamp":"2026-12-29T08:00:00Z"}]}

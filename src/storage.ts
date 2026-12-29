@@ -9,7 +9,7 @@ import type { Review } from './types.ts';
 const MiB = 1024 * 1024;
 
 // Read only named inputs. Never follow references to other artifacts from a run.
-function readText(file: string, max: number): string {
+export function readText(file: string, max: number): string {
   if (!lstatSync(file).isFile()) throw new Error('Expected a regular input file');
   const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
@@ -101,7 +101,7 @@ export function redact<T>(data: T): T {
   return visit(data, 0) as T;
 }
 
-function database(path: string, readOnly: boolean): DatabaseSync {
+export function database(path: string, readOnly: boolean): DatabaseSync {
   const file = resolve(path);
   if (!readOnly) {
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 });

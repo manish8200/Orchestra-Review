@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "requiredChecks": ["build", "tests", "review", "scope", "security", "workflow_safety"],
+  "minimumChangedLineCoverage": 80,
+  "requireAISOC": true,
+  "blockAt": "HIGH"
+}

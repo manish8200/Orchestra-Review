@@ -1,14 +1,20 @@
-# MVP validation and scope
+# Validation and release readiness
 
-| Phase | Delivered | Remaining |
+This is an alpha for engineering review. Use Node.js 24.12 or later. Run npm ci --ignore-scripts, npm run check, npm test and npm run build. Test the compiled CLI with node dist/cli.js report --demo. Inspect npm pack --dry-run for packaging scope. The package targets the public npm registry with the alpha tag. Verify the packed tarball and distribution tags before announcing availability.
+
+| Phase | Included | Remaining limitations |
 |---|---|---|
-| 0 | Node CLI, v1 report type, proof schema, SQLite, local trust boundaries | External adapter SDK |
-| 1 | Run, event, attempt, operation, decision, file and gate import, snapshot comparison, optional diff | Live capture, duration metrics and historical per-attempt files when absent upstream |
-| 2 | Exact criterion links, stale evidence checks, executor result and command matching | Automatic mapping and authenticated per-case test output |
-| 3 | Local dashboard, filters, linked details, timeline, offline HTML and JSON | Dedicated role-specific layouts and rendered browser accessibility testing |
+| 0–3 | Local CLI, evidence, SQLite, requirements and dashboard | Unsigned inputs and manual test links |
+| 4 | Function and complexity hints, paired Git hunks | Text heuristics, no whole-program analysis |
+| 5 | Configurable gates, changed-line coverage and AISOC decision import | Trusted external producers must execute scans |
+| 6 | Overlap, contract mismatch, duplication and dependency checks | No reliable per-line agent attribution or proof of semantic equivalence |
+| 7 | Local decisions, targeted requests, retry checks and fresh validation | Actual correction and test execution stay in Orchestra |
+| 8 | Five import adapters, SDK and read-only MCP summary | No live IDE capture or dedicated Copilot adapter |
+| 9 | Local history, recurring flags, retry counts, failure counts and elapsed time | No billing estimates or semantic retrieval |
+| 10 | Cross-platform check configuration, compiled CLI, package allowlist and smoke tests | Browser accessibility, load testing, independent security review and release sign-off remain |
 
-A local run of manish8200/AI-Orchestra examples/sample_workflow.py used scripted agents with real Python unittest execution. It produced SUCCESS for five tasks. The imported snapshot matched on Linux. Without a mapping the criterion remained unverified. With test_subtract explicitly linked to the build operation and the exact command the criterion passed. This was a compatibility exercise with sample data.
+A compatibility run of AI Orchestra's sample_workflow.py used scripted agents with Python unittest execution. It produced SUCCESS for five tasks. The imported snapshot matched on Linux. Without a mapping the criterion remained unverified. With test_subtract explicitly linked to the build operation and exact command the criterion passed. A skipped source scope check still prevents local approval.
 
-The Node tests exercise the adapter, malformed input, stale and conflicting evidence, redaction, SQLite integrity, CLI, HTTP, workspace drift, Git patch attribution and DOM interactions. DOM tests use jsdom with modal and scrolling shims. No full browser rendering, Windows, macOS or remote CI run was verified.
+The automated suite uses jsdom. A separate headless Chromium 158 smoke test passed on the offline export and loopback server with scripts enabled and disabled at desktop and mobile widths. Navigation, search, detail panels and JSON download worked with the review API blocked. Inspect remote checks on the exact PR commit before considering release.
 
-Next work covers deeper review of behavior and architecture, AISOC policies, semantic conflicts, approved fixes with retry controls, additional adapters, analytics and release validation. The CLI never grants approvals or changes Orchestra retry behavior.
+A second run initialized a temporary Git repository before executing the sample. With a test mapping, matching patch and a test-only policy requiring build, tests and review, the CLI reported eligibility. Changing calc.py then produced a stale workspace and exit code 2. This exercise did not run a live AISOC scan.

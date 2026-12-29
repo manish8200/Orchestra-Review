@@ -1,6 +1,10 @@
 export type Status = 'verified' | 'failed' | 'unverified' | 'stale' | 'review'
 export interface Review {
   version: 1
+  findings?: import("./analysis.ts").Finding[]
+  source?:string
+  policyHash?:string
+  history?: import("./history.ts").Summary[]
   patch?: {path:string,reported:boolean,diff:string}[]
   id: string
   title: string

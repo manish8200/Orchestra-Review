@@ -67,3 +67,64 @@ test('patch comparison identifies omissions without executing or interpreting co
  assert.ok(r.issues.some(i=>i.includes('new path')))
  assert.throws(()=>attachPatch(r,'diff --git a/old b/new'))
 })
+test('findings, paired diff views and review history render from a saved report',()=>{
+ const reportData=structuredClone(report)
+ attachPatch(reportData,'diff --git a/src/logger.ts b/src/logger.ts\n@@ -1 +1 @@\n-old()\n+updated()')
+ reportData.history=[{time:'2026-12-29',workflow:'run-one',flags:['tests'],decisions:[],hash:'123',verified:1,total:2,retries:1,failures:0,durationSeconds:10}]
+ const dom=new JSDOM(portable(reportData),{runScripts:'dangerously',beforeParse(w){
+  w.HTMLElement.prototype.scrollIntoView=()=>{}
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+ }})
+ const d=dom.window.document
+ const tab=name=>[...d.querySelectorAll('nav button')].find(b=>b.textContent===name).click()
+ tab('Findings')
+ d.querySelector('#view .row').click()
+ assert.match(d.querySelector('#details').textContent,/Shared file/)
+ tab('History')
+ assert.match(d.querySelector('#view').textContent,/run-one/)
+ tab('Changes')
+ ;[...d.querySelectorAll('#view .row')].find(b=>b.textContent.includes('logger.ts')).click()
+ const panes=d.querySelectorAll('.split pre')
+ assert.match(panes[0].textContent,/old\(/)
+ assert.doesNotMatch(panes[0].textContent,/updated/)
+ assert.match(panes[1].textContent,/updated/)
+ dom.window.close()
+})
+test('offline and loopback dashboards render useful HTML without scripts',async t=>{
+ const server=serve(report)
+ t.after(()=>server.close())
+ await once(server,'listening')
+ const response=await fetch('http://127.0.0.1:'+server.address().port+'/')
+ for(const html of [portable(report),await response.text()]){
+   const dom=new JSDOM(html)
+   const root=dom.window.document.querySelector('#fallback')
+   assert.equal(root.querySelector('h1').textContent,report.title)
+   assert.match(root.textContent,/3 of 5 requirements verified/)
+   assert.match(root.textContent,/Read legacy plaintext records/)
+   assert.doesNotMatch(html,/Loading review…/)
+   dom.window.close()
+ }
+})
+test('dashboard navigation works without scrollIntoView or showModal',()=>{
+ const dom=new JSDOM(portable(report),{runScripts:'dangerously'})
+ const d=dom.window.document
+ assert.equal(d.querySelector('#fallback'),null)
+ assert.equal(d.querySelector('main').hidden,false)
+ d.querySelector('#view button.row').click()
+ assert.ok(d.querySelector('dialog').open)
+ d.querySelector('dialog form button').click()
+ assert.equal(d.querySelector('dialog').open,false)
+ dom.window.close()
+})
+test('served UI loads with embedded data when the review API is unavailable',async t=>{
+ const server=serve(report)
+ t.after(()=>server.close())
+ await once(server,'listening')
+ const url='http://127.0.0.1:'+server.address().port
+ const dom=await JSDOM.fromURL(url,{resources:'usable',runScripts:'dangerously'})
+ t.after(()=>dom.window.close())
+ if(dom.window.document.readyState!=='complete')await once(dom.window,'load')
+ assert.equal(dom.window.document.querySelector('main').hidden,false)
+ assert.equal(dom.window.document.querySelectorAll('nav button').length,7)
+ assert.equal(dom.window.document.querySelector('h1').textContent,report.title)
+})
