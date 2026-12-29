@@ -81,7 +81,7 @@ To uninstall, run `npm uninstall -g @manish8200/orchestra-review`. Remove any ad
 
 ## Explore the demo
 
-In the demo, open **Findings** and follow the possible contract mismatch from a renamed field to a consumer using its old name. In **Requirements**, inspect the failing legacy record test. The public example uses synthetic data. Run your own reviews locally.
+In the demo, open **Findings** to see a file that more than one task changed. In **Requirements**, inspect the failing legacy record test. The public example uses synthetic data. Run your own reviews locally.
 
 ```mermaid
 flowchart TD
