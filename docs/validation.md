@@ -6,12 +6,13 @@ This is an alpha for engineering review. Use Node.js 24.12 or later. Run npm ci 
 |---|---|---|
 | 0–3 | Local CLI, evidence, SQLite, requirements and dashboard | Unsigned inputs and manual test links |
 | 4 | Function and complexity hints, paired Git hunks | Text heuristics, no whole-program analysis |
-| 5 | Configurable gates, changed-line coverage and AISOC decision import | Trusted external producers must execute scans |
+| 5 | Configurable gates, changed-line coverage and AISOC decision import | Pinned local AISOC 0.5.2 or trusted external evidence required |
 | 6 | Overlap, contract mismatch, duplication and dependency checks | No reliable per-line agent attribution or proof of semantic equivalence |
 | 7 | Local decisions, targeted requests, retry checks and fresh validation | Actual correction and test execution stay in Orchestra |
-| 8 | Five import adapters, SDK and read-only MCP summary | No live IDE capture or dedicated Copilot adapter |
+| 8 | Five import adapters, SDK and read-only MCP summary | Optional local hooks for Claude Code, Cursor and Codex require client setup |
 | 9 | Local history, recurring flags, retry counts, failure counts and elapsed time | No billing estimates or semantic retrieval |
 | 10 | Cross-platform check configuration, compiled CLI, package allowlist and smoke tests | Browser accessibility, load testing, independent security review and release sign-off remain |
+| 11 | Project queue, scheduled review, scope-limited correction handoff and npm workflow | Requires a running worker, configured agent and release permissions |
 
 A compatibility run of AI Orchestra's sample_workflow.py used scripted agents with Python unittest execution. It produced SUCCESS for five tasks. The imported snapshot matched on Linux. Without a mapping the criterion remained unverified. With test_subtract explicitly linked to the build operation and exact command the criterion passed. A skipped source scope check still prevents local approval.
 

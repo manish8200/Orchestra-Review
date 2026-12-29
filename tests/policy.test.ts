@@ -66,3 +66,11 @@ test('reject invalid policy keys, boolean coercion and malformed thresholds',()=
   for(const fields of [{ignored:true},{requireAISOC:'false'},{blockAt:'urgent'},{minimumChangedLineCoverage:101},{requiredChecks:[]}])
     assert.throws(()=>evaluatePolicy(make(),{...policy,...fields}))
 })
+test('path matching rejects traversal, excluded directories and misleading diff headers',()=>{
+  for(const path of ['../a.ts','.git/key','node_modules/mod/index.js','a.ts\\b','/abs','other']){
+    const r=make()
+    r.patch![0].path=path
+    if(path!=='other')r.patch![0].diff='diff --git a/'+path+' b/'+path+'\n+line'
+    assert.equal(status({...input,scans:[{path,decision}]},'AISOC',r),'unverified')
+  }
+})

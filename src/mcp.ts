@@ -1,3 +1,4 @@
+import {packageVersion} from './setup.ts'
 import {createInterface} from 'node:readline'
 import type {Review} from './types.ts'
 
