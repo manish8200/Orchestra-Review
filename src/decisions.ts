@@ -5,13 +5,16 @@ import {snapshot} from './snapshot.ts'
 import type {Review} from './types.ts'
 
 const mandatory=['acceptance','build','tests','review','approvals','scope','snapshot','security','workflow_safety','objections','Local workspace']
+// Imported text must not be able to move the cursor or clear the terminal.
+export const printable=(text:string)=>text.replace(/[\x00-\x1f\x7f-\x9f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
+
 export function blockers(r: Review) {
   const problems = [...r.issues]
   if (r.source!=='orchestra' || r.verdict!=='SUCCESS' || !r.snapshot) problems.push('A successful Orchestra run is required')
   if(!r.policyHash) problems.push('Supply a trusted policy')
   if(!r.requirements.length || r.requirements.some(q=>q.status!=='verified')) problems.push('Requirement evidence incomplete')
   if(!r.tasks.length || r.tasks.some(t=>t.status!=='done')) problems.push('Incomplete tasks')
-  for(const name of mandatory) if(!r.checks.some(c=>c.name===name)) problems.push('Missing check '+name)
+  for(const name of mandatory) if(!r.checks.some(c=>c.name===name)) problems.push('Missing check '+name+(name==='workflow_safety'?' (needs a run from AI Orchestra 0.2.0 or later)':''))
   for(const c of r.checks) if(c.status!=='verified') problems.push(c.name+' '+c.status)
   for(const f of r.findings??[]) if(f.severity==='high'||f.id.startsWith('limit-')) problems.push(f.title)
   return problems
@@ -45,7 +48,7 @@ export async function recordDecision(r:Review,file:string,action:string,note:str
   if(!['approve','reject','fix','comment'].includes(action)||!note.trim()) throw Error('Choose approve, reject, fix or comment and provide --note')
   if(action==='approve'){
     const errors=blockers(r)
-    if(!root||errors.length) throw Error('Approval blocked. '+errors.slice(0,8).join(' | '))
+    if(!root||errors.length) throw Error('Approval blocked. '+errors.slice(0,8).map(printable).join(' | '))
   }
   const request=action==='fix'?correction(r,target??''):undefined
   if(!process.stdin.isTTY||!process.stderr.isTTY) throw Error('Decisions require an interactive terminal')
@@ -54,7 +57,7 @@ export async function recordDecision(r:Review,file:string,action:string,note:str
   try {
     const expected=action+' '+hash.slice(0,12)
     const summary=JSON.stringify(redact({workflow:r.id,snapshot:r.snapshot,note,request,checks:r.checks,requirements:r.requirements,findings:r.findings}))
-    const answer=await prompt.question(summary+'\nConfirm local review only. Type '+expected+' to continue\n')
+    const answer=await prompt.question(printable(summary)+'\nConfirm local review only. Type '+expected+' to continue\n')
     if(answer!==expected) throw Error('Cancelled')
   } finally { prompt.close() }
   if(action==='approve' && await snapshot(root!)!==r.snapshot) throw Error('Workspace changed during review')

@@ -73,10 +73,11 @@ export function analyze(report:Review): Finding[] {
     const path=file.path, isCode=code.test(path), isTest=tests.test(path)
     const manifest=/(?:^|\/)package\.json$/.test(path)
     let parsed=false
+    // Compared once per file, so a field moved between hunks is not a removal.
+    const declarations=new Set<string>(), removedFields:[string,Ref][]=[]
     for(const h of hunks(file.diff)) {
       parsed=true
       const plus:string[]=[], minus:string[]=[]
-      const declarations=new Set<string>(), removedFields=new Map<string,Ref>()
       let old=h.oldLine, current=h.newLine
       let section=''
       for(const raw of h.lines) {
@@ -100,7 +101,7 @@ export function analyze(report:Review): Finding[] {
         if(!isCode || isTest || /^(?:\/\/|\*|#)/.test(line))continue
         const field=/^(?:readonly\s+)?["']?([A-Za-z_$][\w$]*)["']?\??\s*:/.exec(line)
         if(sign==='-'){
-          if(field)removedFields.set(field[1],ref)
+          if(field)removedFields.push([field[1],ref])
           continue
         }
         if(field)declarations.add(field[1])
@@ -117,7 +118,6 @@ export function analyze(report:Review): Finding[] {
           }
         }
       }
-      for(const [field,ref] of removedFields) if(!declarations.has(field)) index(fields,field,ref)
       if(!plus.length&&!minus.length)continue
       if(isTest && plus.length) changedTest=true
       if(!isCode || isTest)continue
@@ -138,6 +138,7 @@ export function analyze(report:Review): Finding[] {
       if(after.length===1&&normalized.length>=75&&plus.length>=3)
         index(bodies,digest(normalized),{path,line:h.newLine})
     }
+    for(const [field,ref] of removedFields) if(!declarations.has(field)) index(fields,field,ref)
     if(!parsed)emit('opaque','medium','No text hunks', 'The supplied patch has no analyzable line changes for this path.',[path],[path],'Review binary, mode or malformed patch changes separately.')
   }
   for(const [name,refs] of fields){

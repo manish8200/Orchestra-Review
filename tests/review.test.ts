@@ -92,3 +92,17 @@ test('rejects ambiguous identity, malformed state and cross-workflow logs', () =
   state.acceptance_criteria.push(state.acceptance_criteria[0]);
   assert.throws(() => review(state,[]),/Duplicate/);
 });
+
+test('only serious findings and objections stop a review, the rest stay visible', () => {
+  const {state, proof} = fixture();
+  const dev:any = state.tasks.dev, run:any = state;
+  dev.result.findings = [{severity:'INFORMATIONAL', description:'naming'}, 'plain note', {severity:'high', title:'leak'}];
+  run.objections = [{severity:'LOW', decision_challenged:'layout'}, {severity:'CRITICAL', decision_challenged:'storage'},
+    {decision_challenged:'unrated'}, {severity:'HIGH', decision_challenged:'closed', resolved:true}];
+  const r = review(state,[],proof);
+  assert.deepEqual(r.issues,['dev · high · leak','Open objection · storage','Open objection · unrated']);
+  assert.deepEqual(r.findings!.map(f => [f.id, f.severity]),
+    [['note-dev-0','low'],['note-dev-1','medium'],['note-objection-0','low']]);
+  run.finding_resolutions = {'dev#2':{}};
+  assert.ok(!review(state,[],proof).issues.some(i => i.includes('leak')));
+});

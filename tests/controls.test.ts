@@ -19,6 +19,9 @@ test('all mandatory controls must hold before human review',async()=>{
  r.checks=['acceptance','build','tests','review','approvals','scope','snapshot','security','workflow_safety','objections','Local workspace'].map(name=>({name,status:'verified'}))
  assert.deepEqual(blockers(r),[])
  const hash=fingerprint(r)
+ r.issues=['\x1b[2Jcleared\nready']
+ await assert.rejects(recordDecision(r,'never.sqlite','approve','check'),(e:Error)=>!/[\x00-\x1f]/.test(e.message)&&e.message.includes('cleared'))
+ r.issues=[]
  r.checks[0].status='stale'
  assert.ok(blockers(r).length)
  assert.notEqual(hash,fingerprint(r))
