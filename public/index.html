@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orchestra Review</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="container bar">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <rect width="34" height="34" rx="10" fill="#5947df"/>
+      <path d="M7 16v4m5-9v13m5-18v22m5-18v12m5-8v4" stroke="white" stroke-width="2.7" stroke-linecap="round"/>
+    </svg>Orchestra Review</div>
+    <span class="readonly">Read-only</span>
+    <button id="export" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+      </svg>Export JSON
+    </button>
+  </div>
+</header>
+<main class="container">
+  <section id="summary" aria-live="polite">Loading review…</section>
+  <nav aria-label="Review sections"></nav>
+  <div id="view"></div>
+</main>
+<dialog aria-labelledby="detail-heading">
+  <form method="dialog"><button aria-label="Close details" autofocus>×</button></form>
+  <div id="details"></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name":"@manish8200/orchestra-review","version":"0.3.0-alpha.1","type":"module","private":true,
+  "engines":{"node":">=24.12"},
+  "scripts":{"start":"node src/cli.ts dashboard --demo","test":"node --test tests/*.test.ts","check":"tsc --noEmit"},
+  "devDependencies":{"typescript":"5.9.3","@types/node":"24.10.1","jsdom":"26.1.0"}
+}

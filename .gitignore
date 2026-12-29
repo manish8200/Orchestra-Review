@@ -1,0 +1,6 @@
+node_modules/
+.codex/
+*.sqlite*
+.env*
+.orchestra/
+*.zip
