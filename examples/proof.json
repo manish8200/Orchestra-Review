@@ -1,0 +1,34 @@
+{
+  "workflowId": "wf-demo-042",
+  "snapshot": "a7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86f",
+  "links": [
+    {
+      "criterion": "Encrypt configured fields on write",
+      "task": "test-write",
+      "operation": "test-write-attempt-1",
+      "command": "node --test tests/write.test.js",
+      "test": "write.test.js"
+    },
+    {
+      "criterion": "Keep tenant keys isolated",
+      "task": "test-isolation",
+      "operation": "test-isolation-attempt-1",
+      "command": "node --test tests/isolation.test.js",
+      "test": "isolation.test.js"
+    },
+    {
+      "criterion": "Read legacy plaintext records",
+      "task": "test-legacy",
+      "operation": "test-legacy-attempt-2",
+      "command": "node --test tests/legacy.test.js",
+      "test": "legacy.test.js"
+    },
+    {
+      "criterion": "Redact sensitive log values",
+      "task": "test-logging",
+      "operation": "test-logging-attempt-1",
+      "command": "node --test tests/logging.test.js",
+      "test": "logging.test.js"
+    }
+  ]
+}

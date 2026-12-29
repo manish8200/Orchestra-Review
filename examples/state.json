@@ -1,0 +1,265 @@
+{
+  "workflow_id": "wf-demo-042",
+  "profile": "STANDARD",
+  "requirement": "Tenant-aware field encryption",
+  "verdict": "PARTIALLY_COMPLETED",
+  "acceptance_criteria": [
+    "Encrypt configured fields on write",
+    "Keep tenant keys isolated",
+    "Read legacy plaintext records",
+    "Redact sensitive log values",
+    "Handle key service outages"
+  ],
+  "acceptance_met": [
+    "Encrypt configured fields on write",
+    "Keep tenant keys isolated",
+    "Redact sensitive log values"
+  ],
+  "tasks": {
+    "plan": {
+      "task_id": "plan",
+      "role": "planner",
+      "objective": "Define encryption boundaries",
+      "status": "done",
+      "attempts": 1,
+      "thread_id": "main",
+      "operation_id": "plan-attempt-1",
+      "acceptance_criteria": [
+        "Encrypt configured fields on write",
+        "Keep tenant keys isolated",
+        "Read legacy plaintext records",
+        "Redact sensitive log values",
+        "Handle key service outages"
+      ],
+      "result": {
+        "task_id": "plan",
+        "agent": "orchestra-planner",
+        "status": "success",
+        "files_affected": [],
+        "evidence": []
+      }
+    },
+    "api": {
+      "task_id": "api",
+      "role": "developer",
+      "objective": "Encrypt fields before persistence",
+      "status": "done",
+      "attempts": 1,
+      "thread_id": "backend",
+      "operation_id": "api-attempt-1",
+      "acceptance_criteria": [
+        "Encrypt configured fields on write",
+        "Read legacy plaintext records"
+      ],
+      "result": {
+        "task_id": "api",
+        "agent": "orchestra-developer",
+        "status": "success",
+        "files_affected": [
+          "src/encryption.ts",
+          "src/messages.ts"
+        ],
+        "evidence": []
+      }
+    },
+    "keys": {
+      "task_id": "keys",
+      "role": "developer",
+      "objective": "Scope key lookups by tenant",
+      "status": "done",
+      "attempts": 1,
+      "thread_id": "platform",
+      "operation_id": "keys-attempt-1",
+      "acceptance_criteria": [
+        "Keep tenant keys isolated",
+        "Handle key service outages"
+      ],
+      "result": {
+        "task_id": "keys",
+        "agent": "orchestra-developer",
+        "status": "success",
+        "files_affected": [
+          "src/keys.ts",
+          "src/encryption.ts"
+        ],
+        "evidence": []
+      }
+    },
+    "logs": {
+      "task_id": "logs",
+      "role": "developer",
+      "objective": "Mask sensitive fields in logs",
+      "status": "done",
+      "attempts": 1,
+      "thread_id": "audit",
+      "operation_id": "logs-attempt-1",
+      "acceptance_criteria": [
+        "Redact sensitive log values"
+      ],
+      "result": {
+        "task_id": "logs",
+        "agent": "orchestra-developer",
+        "status": "success",
+        "files_affected": [
+          "src/logger.ts"
+        ],
+        "evidence": []
+      }
+    },
+    "test-write": {
+      "task_id": "test-write",
+      "role": "executor",
+      "objective": "Run write tests",
+      "status": "done",
+      "attempts": 1,
+      "thread_id": "checks",
+      "operation_id": "test-write-attempt-1",
+      "acceptance_criteria": [
+        "Encrypt configured fields on write"
+      ],
+      "result": {
+        "task_id": "test-write",
+        "agent": "orchestra-executor",
+        "status": "success",
+        "files_affected": [],
+        "evidence": [
+          {
+            "kind": "test",
+            "command": "node --test tests/write.test.js",
+            "exit_code": 0
+          }
+        ]
+      }
+    },
+    "test-isolation": {
+      "task_id": "test-isolation",
+      "role": "executor",
+      "objective": "Run isolation tests",
+      "status": "done",
+      "attempts": 1,
+      "thread_id": "checks",
+      "operation_id": "test-isolation-attempt-1",
+      "acceptance_criteria": [
+        "Keep tenant keys isolated"
+      ],
+      "result": {
+        "task_id": "test-isolation",
+        "agent": "orchestra-executor",
+        "status": "success",
+        "files_affected": [],
+        "evidence": [
+          {
+            "kind": "test",
+            "command": "node --test tests/isolation.test.js",
+            "exit_code": 0
+          }
+        ]
+      }
+    },
+    "test-legacy": {
+      "task_id": "test-legacy",
+      "role": "executor",
+      "objective": "Run legacy tests",
+      "status": "failed",
+      "attempts": 2,
+      "thread_id": "checks",
+      "operation_id": "test-legacy-attempt-2",
+      "acceptance_criteria": [
+        "Read legacy plaintext records"
+      ],
+      "result": {
+        "task_id": "test-legacy",
+        "agent": "orchestra-executor",
+        "status": "failed",
+        "files_affected": [],
+        "evidence": [
+          {
+            "kind": "test",
+            "command": "node --test tests/legacy.test.js",
+            "exit_code": 1
+          }
+        ]
+      }
+    },
+    "test-logging": {
+      "task_id": "test-logging",
+      "role": "executor",
+      "objective": "Run logging tests",
+      "status": "done",
+      "attempts": 1,
+      "thread_id": "checks",
+      "operation_id": "test-logging-attempt-1",
+      "acceptance_criteria": [
+        "Redact sensitive log values"
+      ],
+      "result": {
+        "task_id": "test-logging",
+        "agent": "orchestra-executor",
+        "status": "success",
+        "files_affected": [],
+        "evidence": [
+          {
+            "kind": "test",
+            "command": "node --test tests/logging.test.js",
+            "exit_code": 0
+          }
+        ]
+      }
+    }
+  },
+  "evidence": [
+    {
+      "kind": "test",
+      "command": "node --test tests/write.test.js",
+      "exit_code": 0,
+      "task": "test-write",
+      "operation_id": "test-write-attempt-1"
+    },
+    {
+      "kind": "test",
+      "command": "node --test tests/isolation.test.js",
+      "exit_code": 0,
+      "task": "test-isolation",
+      "operation_id": "test-isolation-attempt-1"
+    },
+    {
+      "kind": "test",
+      "command": "node --test tests/legacy.test.js",
+      "exit_code": 1,
+      "task": "test-legacy",
+      "operation_id": "test-legacy-attempt-2"
+    },
+    {
+      "kind": "test",
+      "command": "node --test tests/logging.test.js",
+      "exit_code": 0,
+      "task": "test-logging",
+      "operation_id": "test-logging-attempt-1"
+    }
+  ],
+  "snapshots": {
+    "validated": "a7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86fa7b2d86f"
+  },
+  "gates": {
+    "build": {
+      "passed": true,
+      "detail": "Compilation passed"
+    },
+    "snapshot": {
+      "passed": true,
+      "detail": "Recorded validation snapshot matches"
+    },
+    "tests": {
+      "passed": false,
+      "detail": "Legacy record read failed after retry"
+    },
+    "scope": {
+      "passed": true,
+      "detail": "Reported changes in approved paths"
+    }
+  },
+  "decisions": [
+    "Keep the existing API response format.",
+    "Use tenant-specific keys."
+  ]
+}
