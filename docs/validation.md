@@ -1,6 +1,6 @@
 # Validation and release readiness
 
-This is an alpha for engineering review. Use Node.js 24.12 or later. Run npm ci --ignore-scripts, npm run check, npm test and npm run build. Test the compiled CLI with node dist/cli.js report --demo. Inspect npm pack --dry-run for packaging scope. Public npm publishing is disabled.
+This is an alpha for engineering review. Use Node.js 24.12 or later. Run npm ci --ignore-scripts, npm run check, npm test and npm run build. Test the compiled CLI with node dist/cli.js report --demo. Inspect npm pack --dry-run for packaging scope. The package targets the public npm registry with the alpha tag. Verify the packed tarball and distribution tags before announcing availability.
 
 | Phase | Included | Remaining limitations |
 |---|---|---|

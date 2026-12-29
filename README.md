@@ -17,7 +17,15 @@ flowchart TD
 
 ## Run on Node.js 24.12 or later
 
-From a checkout of this alpha, run the demo without installing dependencies.
+To run the public alpha from npm, select the alpha tag explicitly.
+
+    npx @manish8200/orchestra-review@alpha dashboard --demo
+
+To review a local run from npm, replace the two paths below.
+
+    npx @manish8200/orchestra-review@alpha dashboard "/path/to/project/.orchestra/state/wf-ID" --project "/path/to/project"
+
+The remaining commands use the source checkout. With the installed package, replace `node src/cli.ts` with `orchestra-review`. To run the demo from source without installing dependencies, use the following command.
 
     npm start
 
@@ -74,4 +82,4 @@ The stricter demo intentionally lacks AISOC scans and coverage. Use one private 
     npm run build
     npm pack --dry-run
 
-The TypeScript CLI runs directly on Node. The UI uses browser DOM APIs and local assets. The project is private by default. GitHub Actions checks the source on pushes and PRs. No release workflow is configured. See [validation](docs/validation.md) and the versioned report contract in src/types.ts.
+The TypeScript CLI runs directly on Node. The UI uses browser DOM APIs and local assets. The npm package targets public access on the alpha tag. Workflow data stays local. GitHub Actions checks the source on pushes and PRs. No release workflow is configured. See [validation](docs/validation.md) and the versioned report contract in src/types.ts.

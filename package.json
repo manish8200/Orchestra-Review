@@ -2,7 +2,6 @@
   "name": "@manish8200/orchestra-review",
   "version": "0.9.0-alpha.1",
   "type": "module",
-  "private": true,
   "engines": {
     "node": ">=24.12"
   },
@@ -26,10 +25,33 @@
     "examples",
     "docs",
     "public",
-    "README.md"
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
   ],
   "exports": {
     "./adapters": "./dist/adapters.js",
     "./review": "./dist/review.js"
+  },
+  "description": "Review AI coding workflows locally with linked test evidence, patch analysis, policy checks and an offline dashboard.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manish8200/Orchestra-Review.git"
+  },
+  "homepage": "https://github.com/manish8200/Orchestra-Review#readme",
+  "bugs": {
+    "url": "https://github.com/manish8200/Orchestra-Review/issues"
+  },
+  "keywords": [
+    "code-review",
+    "ai-agents",
+    "developer-tools",
+    "orchestra",
+    "workflow"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "tag": "alpha"
   }
 }
