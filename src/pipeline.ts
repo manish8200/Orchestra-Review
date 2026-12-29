@@ -30,7 +30,7 @@ export async function buildReport(dir:string,v:Options):Promise<Review>{
   result.source=v.provider??(v.demo?'demo':'orchestra')
   if(v.patch)attachPatch(result,readPatch(v.patch))
   if(v.project)await compare(result,v.project)
-  result.findings=analyze(result)
+  result.findings=[...analyze(result),...result.findings??[]]
   if(v.policy){
     let evidence=v.aisoc?readProof(v.aisoc):undefined
     if(cli){

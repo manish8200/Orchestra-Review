@@ -10,7 +10,7 @@ Try it with synthetic data. Requires Node.js 24.12 or later.
 npx @manish8200/orchestra-review@alpha dashboard --demo
 ```
 
-This is an alpha (0.9.0-alpha.2). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+This is an alpha (0.9.0-alpha.3). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Works with
 
@@ -26,7 +26,7 @@ Each tool works on its own. Orchestra Review reads AI Orchestra run directories 
 
 The dashboard separates the source verdict from per-requirement evidence. Start with **Needs attention**, select a requirement, then follow the linked task to its file list and execution history. Use **Changes** to identify shared paths and inspect any supplied diff.
 
-In the demo, open **Findings** and follow the possible contract mismatch from a renamed field to a consumer using its old name. In **Requirements**, inspect the failing legacy record test.
+## 1. Install
 
 Use [Node.js](https://nodejs.org/) **24.12 or newer**. In PowerShell, macOS Terminal or a Linux shell, check the public alpha version and install it.
 
@@ -40,7 +40,7 @@ orchestra-review dashboard --demo
 
 Open the local URL printed in the terminal. Press Ctrl+C to stop. To try the demo without a global installation, run `npx @manish8200/orchestra-review@alpha dashboard --demo`.
 
-**Check the version before continuing.** The demo works on 0.9.0-alpha.1. The remaining setup steps require **0.9.0-alpha.3 or newer**. If npm still shows alpha.1, install this revision from a trusted checkout of the repository containing this README. Run the following in its root, outside the project under review.
+**Check the version before continuing.** The remaining setup steps require **0.9.0-alpha.3 or newer**. If npm shows an older version, install from a trusted checkout of this repository. Run the following in its root, outside the project under review.
 
 ```sh
 npm ci --ignore-scripts
@@ -60,8 +60,6 @@ orchestra-review --version
 orchestra-review init
 orchestra-review policy validate
 ```
-
-## Run
 
 ## 3. Review an AI Orchestra run
 

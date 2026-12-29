@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync,spawnSync} from 'node:child_process'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {blockers,correction,fingerprint,recordDecision} from '../src/decisions.ts'
@@ -25,6 +25,15 @@ test('all mandatory controls must hold before human review',async()=>{
  r.checks[0].status='stale'
  assert.ok(blockers(r).length)
  assert.notEqual(hash,fingerprint(r))
+})
+test('minor agent notes reach the report without blocking it',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'review-notes-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const tasks={rev:{role:'senior-reviewer',status:'done',result:{findings:[{severity:'INFORMATIONAL',description:'naming'}]}}}
+ writeFileSync(join(dir,'state.json'),JSON.stringify({workflow_id:'wf',requirement:'x',tasks}))
+ const r=cli('report',dir)
+ assert.ok(r.findings.some(f=>f.id==='note-rev-0'))
+ assert.ok(!r.issues.some(i=>i.includes('naming')))
 })
 test('correction requests stop at retry limits and for unknown outcomes',()=>{
  const r=structuredClone(demo),q=r.requirements[2]

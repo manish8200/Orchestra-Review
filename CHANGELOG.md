@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-alpha.3 (unreleased)
+
+- `init` and `policy validate` create and check a policy file.
+- `hooks` prints configuration for Claude Code, Codex and Cursor.
+- `schedule` runs reviews after a session ends, and `updates` checks npm for new versions when asked.
+- `--aisoc-cli` runs AISOC scans on the supplied patch.
+- Releases can be published to npm from a GitHub release.
+
 ## 0.9.0-alpha.2 (2026-12-29)
 
 - Only CRITICAL and HIGH agent findings and objections block approval. Lower or unrated findings are listed under Findings. An objection without a severity still blocks.
