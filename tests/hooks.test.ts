@@ -9,10 +9,13 @@ import {hookPaths,readHookReview} from '../src/hooks.ts'
 const fixture=(t)=>{
   const base=mkdtempSync(join(tmpdir(),'review-hooks-'))
   const old=process.env.ORCHESTRA_REVIEW_HOME
+  const claude=process.env.CLAUDE_PROJECT_DIR
   process.env.ORCHESTRA_REVIEW_HOME=join(base,'home')
+  delete process.env.CLAUDE_PROJECT_DIR
   t.after(()=>{
     if(old===undefined)delete process.env.ORCHESTRA_REVIEW_HOME
     else process.env.ORCHESTRA_REVIEW_HOME=old
+    if(claude!==undefined)process.env.CLAUDE_PROJECT_DIR=claude
     rmSync(base,{recursive:true,force:true})
   })
   mkdirSync(join(base,'second'))

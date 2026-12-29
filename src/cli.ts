@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import {spawnSync} from 'node:child_process'
 import {packageVersion,setup} from './setup.ts'
 import {mcp} from './mcp.ts'
 import {parseArgs} from 'node:util'
@@ -14,16 +13,11 @@ import {buildReport} from './pipeline.ts'
 import {hooks} from './hooks.ts'
 import {updates,notify} from './updates.ts'
 import {schedule} from './schedule.ts'
+import {correct} from './correct.ts'
 
 async function main(){
   const [action,...args]=process.argv.slice(2)
-  if(action==='correct'){
-    const script=fileURLToPath(new URL('../bridge/remediate.py',import.meta.url))
-    const result=spawnSync(process.platform==='win32'?'python':'python3',['-I',script,...args],{stdio:'inherit',shell:false})
-    if(result.error)throw Error('Correction requires Python 3.10 or newer on PATH')
-    process.exitCode=result.status??1
-    return
-  }
+  if(action==='correct')return correct(args)
   if(action==='hooks')return hooks(args)
   if(action==='updates')return updates(args)
   if(action==='schedule')return schedule(args)

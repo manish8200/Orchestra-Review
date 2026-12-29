@@ -19,7 +19,15 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - uses: actions/checkout@v4
+        with:
+          repository: manish8200/ai-orchestra
+          ref: 2d699fd0ee12162af4771dde510a10f9292fa874
+          path: ai-orchestra
+          persist-credentials: false
       - run: npm test
+        env:
+          ORCHESTRA_TEST_LIBRARY: ai-orchestra/skills/orchestra/scripts/orchestra_lib.py
       - run: npm run build
       - run: node dist/cli.js report --demo
       - run: npm pack --dry-run --ignore-scripts

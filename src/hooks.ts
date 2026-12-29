@@ -1,7 +1,7 @@
 import {createHash, randomUUID} from 'node:crypto'
-import {closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, realpathSync, writeSync} from 'node:fs'
+import {closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, realpathSync, writeSync} from 'node:fs'
 import {homedir} from 'node:os'
-import {isAbsolute, join, resolve} from 'node:path'
+import {dirname, isAbsolute, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {adapt,parseProviderInput} from './adapters.ts'
 import type {Review} from './types.ts'
@@ -18,10 +18,15 @@ function eventsFor(provider:string){
 function normalized(name:string){
   return name.slice(0,1).toUpperCase()+name.slice(1)
 }
+// Windows paths differ by letter case but name the same folder.
+function canonical(path:string){
+  const real=realpathSync.native(path)
+  return process.platform==='win32'?real.toLowerCase():real
+}
 export function hookPaths(cwd=process.cwd()){
   const home=process.env.ORCHESTRA_REVIEW_HOME||join(homedir(),'.orchestra-review')
   if(!isAbsolute(home))throw Error('Expected an absolute review home')
-  const root=join(resolve(home),'hooks',digest(realpathSync(cwd)))
+  const root=join(resolve(home),'hooks',digest(canonical(cwd)))
   return {root,events:join(root,'events'),queue:join(root,'queue')}
 }
 function privateDirectory(path:string){
@@ -30,6 +35,15 @@ function privateDirectory(path:string){
   const s=lstatSync(path)
   if(!s.isDirectory() || (process.getuid && (s.uid!==process.getuid() || (s.mode&0o077)!==0)))
     throw Error('Expected private review directory')
+}
+// An agent can change folder during a session. Keep its records with the project where the session started.
+function sessionProject(provider:string,cwd:string,file:string){
+  const root=process.env.CLAUDE_PROJECT_DIR
+  if(provider==='claude-code'&&root&&isAbsolute(root))return root
+  for(let dir=cwd;;dir=dirname(dir)){
+    if(existsSync(join(hookPaths(dir).events,file)))return dir
+    if(dirname(dir)===dir)return cwd
+  }
 }
 function writeRecord(path:string,data:unknown,append=false){
   const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_NOFOLLOW|constants.O_NONBLOCK|
@@ -53,8 +67,8 @@ async function capture(provider:string){
   const e=JSON.parse(Buffer.concat(chunks).toString('utf8'))
   const cursor=provider==='cursor'
   const rawId=cursor?e.conversation_id:e.session_id
-  const cwd=realpathSync(process.cwd())
-  const matches=(v:unknown)=>typeof v==='string'&&isAbsolute(v)&&realpathSync(v)===cwd
+  const cwd=canonical(process.cwd())
+  const matches=(v:unknown)=>typeof v==='string'&&isAbsolute(v)&&canonical(v)===cwd
   if(!eventsFor(provider).includes(e.hook_event_name)||typeof rawId!=='string'||!rawId.trim()||
      (cursor ? !Array.isArray(e.workspace_roots)||!e.workspace_roots.some(matches) : !matches(e.cwd)))
     throw Error('Invalid hook metadata')
@@ -63,12 +77,12 @@ async function capture(provider:string){
   const hashed=(x:unknown)=>typeof x==='string' && x ? digest(x) : undefined
   const data={version:1,provider,session,kind,createdAt,agent:hashed(e.agent_id??(cursor?e.generation_id:undefined)),operation:hashed(e.tool_use_id),
     tool:kind==='AfterFileEdit'?'Edit':tools.includes(e.tool_name)?e.tool_name:'Other',failed:kind==='PostToolUseFailure'||e.is_error===true}
-  const {root,events,queue}=hookPaths()
+  const key=provider+'-'+session
+  const file=key+'.jsonl'
+  const {root,events,queue}=hookPaths(sessionProject(provider,process.cwd(),file))
   const home=resolve(root,'../..')
   mkdirSync(home,{recursive:true,mode:0o700})
   for(const dir of [home,join(home,'hooks'),root,events,queue])privateDirectory(dir)
-  const key=provider+'-'+session
-  const file=key+'.jsonl'
   writeRecord(join(events,file),data,true)
   if(kind==='Stop')writeRecord(join(queue,key+'-'+randomUUID()+'.json'),{version:1,provider,session,createdAt,file})
 }

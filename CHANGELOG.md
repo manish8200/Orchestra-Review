@@ -6,6 +6,7 @@
 - `hooks` prints configuration for Claude Code, Codex and Cursor.
 - `schedule` runs reviews after a session ends, and `updates` checks npm for new versions when asked.
 - `--aisoc-cli` runs AISOC scans on the supplied patch.
+- `correct` queues one targeted fix in a failed AI Orchestra run.
 - Releases can be published to npm from a GitHub release.
 
 ## 0.9.0-alpha.2 (2026-12-29)

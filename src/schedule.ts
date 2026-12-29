@@ -3,10 +3,10 @@ import {setTimeout as wait} from 'node:timers/promises'
 import {join,relative,resolve,isAbsolute,sep} from 'node:path'
 import {existsSync,lstatSync,mkdirSync,realpathSync,readdirSync,unlinkSync} from 'node:fs'
 import {hookPaths,readHookReview} from './hooks.ts'
-import {readProof,readText,save} from './storage.ts'
+import {readProof,readText,redact,save} from './storage.ts'
 import {buildReport} from './pipeline.ts'
 import {history} from './history.ts'
-import {blockers} from './decisions.ts'
+import {blockers,printable} from './decisions.ts'
 import {validatePolicy} from './policy.ts'
 
 const usage='schedule run|status|watch --project <directory> [--run <workflow directory> --policy <file> --proof <file> --patch <file> --aisoc-cli <file> --aisoc <coverage>] [--interval <seconds>]'
@@ -43,7 +43,8 @@ export async function schedule(args:string[]){
     let workflow:unknown=null
     let failed=0
     // A request can name only its own hashed session log, never a workflow or executable.
-    for(const file of files.slice(0,100)){
+    for(const file of files){
+      if(reports.length>=100)break
       try{
         const m=/^(claude-code|codex|cursor)-([a-f0-9]{64})-[a-f0-9-]{36}\.json$/.exec(file)
         if(!m)throw Error()
@@ -66,8 +67,9 @@ export async function schedule(args:string[]){
     if(failed)throw Error('Review queue contains unresolved records. Inspect before retrying.')
   }
   do{
-    await tick()
-    if(cmd!=='watch')return
+    if(cmd!=='watch')return tick()
+    // One bad record or a run that is still being written must not end the worker.
+    try{await tick()}catch(e){console.error(printable(redact(String((e as Error).message))))}
     await wait(seconds*1000)
   }while(true)
 }

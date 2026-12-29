@@ -4,7 +4,7 @@ Use Node.js 24.12 or newer. Follow the [installation guide](../README.md) and ve
 
 ## Phase 8 · Capture
 
-Generate [hook fragments](hooks.md) using the installed CLI. Inspect the paths and append handlers alongside your existing AISOC controls. Run each IDE in the project root. No installer changes existing settings. Tool events are observations. Stop queues a project-specific reference. A missing event or interrupted session cannot prove success. Root paths must match, including in monorepos.
+Generate [hook fragments](hooks.md) using the installed CLI. Inspect the paths and append handlers alongside your existing AISOC controls. Run each IDE in the project root. No installer changes existing settings. Tool events are observations. Stop queues a project-specific reference. A missing event or interrupted session cannot prove success. A session stays with the project folder where it started, even if the agent moves to a subfolder.
 
 ## Phase 9 · Validate
 
@@ -22,7 +22,7 @@ From the project root, try one cycle before leaving a worker running.
     orchestra-review schedule status --project .
     orchestra-review schedule watch --project . --interval 60
 
-The foreground worker waits 60 seconds after each completed cycle by default. Pick 10–86400 seconds. Ctrl+C stops it. Use a single worker per project. It reads up to 100 tickets per cycle. Invalid tickets stay pending and stop the worker for inspection. A ticket is removed only after a successful local database write. Multiple stops can refer to the same cumulative session stream. Identical reports deduplicate by content hash. Keep the private review store outside the project.
+The foreground worker waits 60 seconds after each completed cycle by default. Pick 10–86400 seconds. Ctrl+C stops it. Use a single worker per project. It reads up to 100 tickets per cycle. Invalid tickets stay pending. `run` exits 1 for them, and `watch` reports them and continues. A ticket is removed only after a successful local database write. Multiple stops can refer to the same cumulative session stream. Identical reports deduplicate by content hash. Keep the private review store outside the project.
 
 To include an Orchestra workflow, pass a specific run and evidence. Substitute real paths. The same flags work with watch. Start a new worker when selecting a new run. The command reads its inputs again each cycle.
 
@@ -40,6 +40,6 @@ Python 3.10+ and a trusted installed AI Orchestra library are needed only for th
 
     orchestra-review correct --project . --workflow wf-ID --task build --operation OPERATION_ID --library /trusted/ai-orchestra/skills/orchestra/scripts/orchestra_lib.py
 
-Add `--enqueue` to request one pending developer fix through Orchestra's own retry and state controls. Preview can acquire a project lock. The bridge checks the normalized library digest in bridge/remediate.py before loading the code. A changed library requires compatibility review. Repeated, halted, terminal, ambiguous or out-of-budget work stops. If interrupted during enqueue, inspect Orchestra state before resuming. Never replay blindly.
+Add `--enqueue` to request one pending developer fix through Orchestra's own retry and state controls. Preview can acquire a project lock. The command uses the first Python on PATH that is outside the project. The bridge checks the normalized library digest in bridge/remediate.py before loading the code. A changed library requires compatibility review. Repeated, halted, terminal, ambiguous or out-of-budget work stops. If interrupted during enqueue, inspect Orchestra state before resuming. Never replay blindly.
 
 The worker cannot approve a fix, invoke an agent or run imported commands. Resume the owning Orchestra workflow to execute the pending task and rerun independent tests, AISOC and review on a fresh snapshot. Never reuse the old snapshot as evidence. No external API credentials are needed for recording or review.
