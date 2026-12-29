@@ -13,7 +13,7 @@ import {analyze} from './analysis.ts'
 import {adapt,parseProviderInput,providers} from './adapters.ts'
 import {evaluatePolicy} from './policy.ts'
 import {history} from './history.ts'
-import {recordDecision,blockers,correction} from './decisions.ts'
+import {recordDecision,blockers,correction,printable} from './decisions.ts'
 import type {Review} from './types.ts'
 
 async function main(){
@@ -52,7 +52,7 @@ async function main(){
     result.source=v.provider??(v.demo?'demo':'orchestra')
     if(v.patch)attachPatch(result,readPatch(v.patch))
     if(v.project)await compare(result,v.project)
-    result.findings=analyze(result)
+    result.findings=[...analyze(result),...result.findings??[]]
     if(v.policy){
       const policy=readProof(v.policy),evidence=v.aisoc?readProof(v.aisoc):undefined
       result.policyHash=createHash('sha256').update(JSON.stringify([policy,evidence])).digest('hex')
@@ -81,4 +81,4 @@ async function main(){
   const addr=server.address()
   if(addr && typeof addr==='object') console.log('Open http://127.0.0.1:'+addr.port+'/  •  Ctrl+C to stop')
 }
-main().catch(err=>{console.error(redact(String(err.message)));process.exitCode=1})
+main().catch(err=>{console.error(redact(String(err.message)).split('\n').map(printable).join('\n'));process.exitCode=1})

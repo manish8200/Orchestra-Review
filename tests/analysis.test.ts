@@ -56,3 +56,8 @@ test('large or opaque patches explicitly flag incomplete analysis',()=>{
   r.patch![0].diff='Binary files differ'
   assert.deepEqual(rules(r),['opaque'])
 })
+test('a field moved between hunks of one file is not a removal',()=>{
+  const client='+ data.userId'
+  assert.ok(!rules(report({'api.ts':'- userId: string\n@@ -40,0 +39,1 @@\n+ userId: string','client.ts':client})).includes('contract'))
+  assert.ok(rules(report({'api.ts':'- userId: string\n@@ -40,0 +39,1 @@\n+ id: string','client.ts':client})).includes('contract'))
+})
