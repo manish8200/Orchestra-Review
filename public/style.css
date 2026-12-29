@@ -87,3 +87,10 @@ dialog .panel{margin-top:22px}
   .badge{font-size:11px;max-width:40%}
 }
 .diff{white-space:pre;overflow:auto;max-height:48vh;background:#19233b;color:#e2f3ff;padding:16px;border-radius:9px;font:13px/1.6 monospace}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.split>*{min-width:0}
+.request{padding:10px 14px;background:#f0edff;border-radius:9px;color:#4233ad;font-weight:600;margin:12px}
+.request:hover{background:#e4dffe}
+dialog:has(.split){width:min(1100px,94vw);max-width:94vw}
+@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}#fallback{padding:24px 0 50px}

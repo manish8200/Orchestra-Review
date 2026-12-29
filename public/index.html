@@ -15,15 +15,16 @@
       <path d="M7 16v4m5-9v13m5-18v22m5-18v12m5-8v4" stroke="white" stroke-width="2.7" stroke-linecap="round"/>
     </svg>Orchestra Review</div>
     <span class="readonly">Read-only</span>
-    <button id="export" disabled>
+    <button id="export" hidden disabled>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
       </svg>Export JSON
     </button>
   </div>
 </header>
-<main class="container">
-  <section id="summary" aria-live="polite">Loading review…</section>
+<p id="startup" class="container notice">Run npm start from the project folder and open the printed address, or open the standalone HTML export.</p>
+<main class="container" hidden>
+  <section id="summary" aria-live="polite"></section>
   <nav aria-label="Review sections"></nav>
   <div id="view"></div>
 </main>

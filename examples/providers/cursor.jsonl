@@ -1,0 +1,2 @@
+{"hook_event_name":"afterFileEdit","conversation_id":"sample-03","generation_id":"turn-4","file_path":"src/messages.ts"}
+{"hook_event_name":"stop","conversation_id":"sample-03","generation_id":"turn-4","status":"completed"}
