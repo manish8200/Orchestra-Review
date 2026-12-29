@@ -10,7 +10,7 @@ Try it with synthetic data. Requires Node.js 24.12 or later.
 npx @manish8200/orchestra-review@alpha dashboard --demo
 ```
 
-This is an alpha (0.9.0-alpha.2). [Hosted demo](https://orchestra-review.ruddykelp8.chatgpt.site) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+This is an alpha (0.9.0-alpha.2). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Works with
 
