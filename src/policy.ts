@@ -36,6 +36,22 @@ function coverageCheck(raw:unknown, minimum:number):Check {
     raw.covered+' of '+raw.total+' lines covered. Minimum '+minimum+'%.')
 }
 
+// The snapshot excludes these directories. Do not accept them as reviewed paths.
+export function patchFiles(report:Review){
+  const files=[]
+  const seen=new Set<string>()
+  if(!report.patch?.length)return
+  for(const {path,diff} of report.patch){
+    if(!word(path)||seen.has(path)||/[\\:\x00-\x1f\x7f]/.test(path)||
+       path.split('/').some(part=>!part||/[. ]$/.test(part)||
+         ['.git','.orchestra','node_modules','__pycache__','.venv'].includes(part.toLowerCase()))||
+       diff.split('\n',1)[0]!=='diff --git a/'+path+' b/'+path)return
+    seen.add(path)
+    files.push({path,deleted:/^deleted file mode [0-7]+$/.test(diff.split('\n',2)[1]??'')})
+  }
+  return files
+}
+
 // Project only decision metadata. Never include matched text, descriptions or sanitizedContent in the report.
 function scanCheck(report:Review,raw:unknown,options:ReturnType<typeof settings>):Check {
   const missing=(detail:string)=>check('AISOC','unverified',detail)
@@ -67,7 +83,7 @@ function scanCheck(report:Review,raw:unknown,options:ReturnType<typeof settings>
   if(versions.size!==1 || (options.aisocPolicyVersion && !versions.has(options.aisocPolicyVersion)))
     return check('AISOC','stale','Rescan with the same expected AISOC policy version.')
   if(!report.patch?.length)return missing('Supply a Git patch to identify files requiring a scan.')
-  const required=report.patch.filter(p=>!/^deleted file mode [0-7]+$/m.test(p.diff))
+  const required=patchFiles(report)?.filter(p=>!p.deleted)??[]
   if(!required.length || required.length!==scans.size || required.some(p=>!scans.has(p.path)))
     return missing('Scan paths must exactly match the non-deleted paths in the supplied patch.')
   return check('AISOC','verified',scans.size+' file decisions allow external use under the configured severity limit.')
@@ -99,4 +115,8 @@ export function evaluatePolicy(report:Review, policy:unknown, aisoc?:unknown):Re
   if(opts.requireAISOC || input?.scans!==undefined)
     out.push(bound ? scanCheck(report,input?.scans,opts) : invalid('AISOC'))
   return out
+}
+
+export function validatePolicy(input:unknown):void {
+  settings(input)
 }

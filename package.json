@@ -1,6 +1,6 @@
 {
   "name": "@manish8200/orchestra-review",
-  "version": "0.9.0-alpha.1",
+  "version": "0.9.0-alpha.3",
   "type": "module",
   "engines": {
     "node": ">=24.12"
@@ -27,7 +27,8 @@
     "public",
     "README.md",
     "CONTRIBUTING.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "bridge/remediate.py"
   ],
   "exports": {
     "./adapters": "./dist/adapters.js",

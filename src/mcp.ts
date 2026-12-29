@@ -1,3 +1,4 @@
+import {packageVersion} from './setup.ts'
 import {createInterface} from 'node:readline'
 import type {Review} from './types.ts'
 
@@ -30,7 +31,7 @@ export async function mcp(report:Review){
     if(msg.method==='ping'){reply({});continue}
     if(msg.method==='initialize'&&state==='new'){
       state='starting'
-      reply({protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'orchestra-review',version:'0.9.0-alpha.1'}})
+      reply({protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'orchestra-review',version:packageVersion()}})
     }else if(state!=='ready')error(-32002,'Initialize first')
     else if(msg.method==='tools/list')reply({tools:[tool]})
     else if(msg.method==='tools/call'){
