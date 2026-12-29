@@ -9,12 +9,8 @@ import {save,load,redact} from './storage.ts'
 import {serve,portable} from './server.ts'
 import {providers} from './adapters.ts'
 import {history} from './history.ts'
-import {recordDecision,blockers,correction} from './decisions.ts'
-
-import {buildReport} from './pipeline.ts'
-import {hooks} from './hooks.ts'
-import {updates,notify} from './updates.ts'
-import {schedule} from './schedule.ts'
+import {recordDecision,blockers,correction,printable} from './decisions.ts'
+import type {Review} from './types.ts'
 
 async function main(){
   const [action,...args]=process.argv.slice(2)
@@ -63,7 +59,28 @@ async function main(){
     (v.port&&cmd!=='dashboard')||(v.aisoc&&!v.policy)||(v.provider&&v.proof)||
     (v.history&&(!display||!v.db))||(cmd==='validate'&&(!v.project||!v.policy))) throw Error(usage)
   const example=fileURLToPath(new URL('../examples/',import.meta.url))
-  const r=v.hash?load(v.db!,v.hash):await buildReport(v.demo?example:dir,v.demo?{...v,proof:example+'proof.json'}:v)
+  async function build():Promise<Review>{
+    if(v.hash)return load(v.db!,v.hash)
+    let result:Review
+    if(v.provider){
+      result=adapt(v.provider,parseProviderInput(v.provider,readText(dir,16*1024*1024)))
+    }else{
+      const {state,events}=readRun(v.demo?example:dir)
+      const proof=v.demo?example+'proof.json':v.proof
+      result=review(state,events,proof?readProof(proof):undefined)
+    }
+    result.source=v.provider??(v.demo?'demo':'orchestra')
+    if(v.patch)attachPatch(result,readPatch(v.patch))
+    if(v.project)await compare(result,v.project)
+    result.findings=[...analyze(result),...result.findings??[]]
+    if(v.policy){
+      const policy=readProof(v.policy),evidence=v.aisoc?readProof(v.aisoc):undefined
+      result.policyHash=createHash('sha256').update(JSON.stringify([policy,evidence])).digest('hex')
+      result.checks.push(...evaluatePolicy(result,policy,evidence))
+    }
+    return redact(result)
+  }
+  const r=await build()
   if(cmd==='mcp'){await mcp(r);return}
   if(v.history)r.history=history(v.db!)
   if(cmd==='import'){console.log(save(v.db!,r));return}
@@ -85,4 +102,4 @@ async function main(){
   const addr=server.address()
   if(addr && typeof addr==='object') console.log('Open http://127.0.0.1:'+addr.port+'/  •  Ctrl+C to stop')
 }
-main().catch(err=>{console.error(redact(String(err.message)));process.exitCode=1})
+main().catch(err=>{console.error(redact(String(err.message)).split('\n').map(printable).join('\n'));process.exitCode=1})

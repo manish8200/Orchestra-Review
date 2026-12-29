@@ -67,6 +67,18 @@ function parseLinks(proof: unknown) {
 
 type Link = NonNullable<ReturnType<typeof parseLinks>>['links'][number];
 type Finding = {status: Status, reason: string};
+type Note = NonNullable<Review['findings']>[number];
+
+// AI Orchestra stores every agent remark as a finding. Only CRITICAL and HIGH ones stop a review.
+const isBlocking = (severity: string) => ['CRITICAL', 'HIGH'].includes(severity.toUpperCase());
+
+function note(id: string, title: string, severity: string, tasks: string[], detail: string): Note {
+  const minor = ['LOW', 'INFO', 'INFORMATIONAL'].includes(severity.toUpperCase());
+  return {
+    id, title, severity: minor ? 'low' : 'medium', detail, tasks, paths: [], evidence: [],
+    recommendation: 'Read this note before deciding. It does not block approval.'
+  };
+}
 
 function inspect(link: Link, task: RecordValue | undefined, evidence: RecordValue[]): Finding {
   if (!task || task.role !== 'executor' || !str(task.operation_id).trim())
@@ -106,6 +118,7 @@ export function review(state: unknown, events: unknown[], proof?: unknown): Revi
   const met = new Set(strings(s.acceptance_met, 'acceptance_met'));
   const mapping = parseLinks(proof);
   const issues: string[] = [];
+  const notes: Note[] = [];
   const checks: Review['checks'] = Object.entries(gates).map(([name, raw]) => {
     const g = record(raw, 'gate');
     const status = g.passed === false ? 'failed' : g.passed !== true || g.skipped ? 'unverified' : 'verified';
@@ -124,13 +137,21 @@ export function review(state: unknown, events: unknown[], proof?: unknown): Revi
       if (Object.hasOwn(resolutions, row.id + '#' + i)) return;
       const detail = isRecord(f) ? [f.severity, f.title || f.description || f.reason || f.message || f.category]
         .map(str).filter(Boolean).join(' · ') : str(f);
-      issues.push(row.id + ' · ' + (detail || 'Finding ' + (i + 1)));
+      const severity = isRecord(f) ? str(f.severity) : '';
+      const text = detail || 'Finding ' + (i + 1);
+      if (isBlocking(severity)) issues.push(row.id + ' · ' + text);
+      else notes.push(note('note-' + row.id + '-' + i, 'Agent note', severity, [row.id], text));
     });
     for (const issue of array(result.blocking_issues, 'blocking_issues'))
       issues.push(row.id + ' · ' + (str(issue) || 'Blocking issue'));
   }
-  for (const objection of array(s.objections, 'objections').filter(isRecord))
-    if (objection.resolved !== true) issues.push('Open objection · ' + str(objection.decision_challenged));
+  array(s.objections, 'objections').filter(isRecord).forEach((objection, i) => {
+    if (objection.resolved === true) return;
+    const severity = str(objection.severity), text = str(objection.decision_challenged);
+    // An objection without a severity cannot be judged minor.
+    if (!severity || isBlocking(severity)) issues.push('Open objection · ' + text);
+    else notes.push(note('note-objection-' + i, 'Open objection', severity, [], severity + ' · ' + text));
+  });
 
   const requirements = criteria.map((text, i) => {
     const linked = mapping?.links.filter(l => l.criterion === text) ?? [];
@@ -172,6 +193,6 @@ export function review(state: unknown, events: unknown[], proof?: unknown): Revi
     decisions.push(['Approval', a.scope, a.by, a.at].map(str).filter(Boolean).join(' · '));
   return {
     version: 1, id, title, snapshot, profile: str(s.profile) || 'Unknown', verdict: str(s.verdict) || str(s.state) || 'Unknown',
-    tasks: rows, events: timeline, checks, decisions, issues, requirements
+    tasks: rows, events: timeline, checks, decisions, issues, requirements, findings: notes
   };
 }

@@ -1,10 +1,32 @@
-# Orchestra Review · 0.9.0-alpha.3
+# Orchestra Review
 
-Local review of AI Orchestra workflows. The dashboard separates the source verdict from per-requirement evidence. Start with **Needs attention**, select a requirement, then follow the linked task to its file list and execution history. Use **Changes** to identify shared paths and inspect any supplied diff.
+**See the evidence behind an AI-built change before you approve it.**
 
-[Explore the synthetic demo](https://orchestra-review.ruddykelp8.chatgpt.site) · [Contributing](https://github.com/manish8200/Orchestra-Review/blob/main/CONTRIBUTING.md) · [Security](https://github.com/manish8200/Orchestra-Review/blob/main/SECURITY.md)
+Orchestra Review is a local dashboard and CLI for [AI Orchestra](https://github.com/manish8200/ai-orchestra) runs. It shows which requirements have a passing test linked to them, which checks failed or were skipped, what each agent changed, and what still needs a person. It runs on your machine, never executes imported commands and leaves the decision to you.
 
-## 1. Install or upgrade
+Try it with synthetic data. Requires Node.js 24.12 or later.
+
+```
+npx @manish8200/orchestra-review@alpha dashboard --demo
+```
+
+This is an alpha (0.9.0-alpha.2). [Hosted demo](https://orchestra-review.ruddykelp8.chatgpt.site) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Works with
+
+| Tool | Role |
+| --- | --- |
+| [AISOC](https://www.npmjs.com/package/@manish8200/aisoc) | Protect. Keeps secrets, personal data and protected files out of what AI coding tools send to their model. |
+| [AI Orchestra](https://github.com/manish8200/ai-orchestra) | Build. Runs a change through guarded agents and quality gates in Claude Code. |
+| Orchestra Review | Review. Shows the evidence behind a run before a person approves it. |
+
+Each tool works on its own. Orchestra Review reads AI Orchestra run directories and can check [AISOC scan results](docs/policy.md) against a policy. Approval needs a run from AI Orchestra 0.2.0 or later. Runs from 0.1.x can be displayed, but they lack operation IDs and the `workflow_safety` gate, and they hash the project differently, so `--project` reports them as stale.
+
+## How it works
+
+The dashboard separates the source verdict from per-requirement evidence. Start with **Needs attention**, select a requirement, then follow the linked task to its file list and execution history. Use **Changes** to identify shared paths and inspect any supplied diff.
+
+In the demo, open **Findings** and follow the possible contract mismatch from a renamed field to a consumer using its old name. In **Requirements**, inspect the failing legacy record test.
 
 Use [Node.js](https://nodejs.org/) **24.12 or newer**. In PowerShell, macOS Terminal or a Linux shell, check the public alpha version and install it.
 
@@ -39,7 +61,7 @@ orchestra-review init
 orchestra-review policy validate
 ```
 
-Run `init` once. It preserves any existing policy. Validation prints the path, normally `~/.orchestra-review/policy.json`. Both commands accept `--policy <path>`. Validation checks the rules themselves. To apply them, supply the printed path explicitly during review. The starter requires AISOC evidence and changed-line coverage.
+## Run
 
 ## 3. Review an AI Orchestra run
 
@@ -83,7 +105,7 @@ For real runs, create a trusted mapping as described in [verification](https://g
     git -c core.quotePath=false diff --no-ext-diff --no-textconv --no-renames --output=../review.patch HEAD
     node /path/to/Orchestra-Review/src/cli.ts dashboard .orchestra/state/wf-ID --project . --proof ../proof.json --patch ../review.patch
 
-HEAD covers tracked changes since the current commit. Replace HEAD with the approved base commit if agents made commits. Untracked files are excluded. Only standard unquoted a/ and b/ paths are supported. Patch limit is 4 MiB. Manually confirm the patch source, scope and timing. Missing paths are review prompts. A shared file alone does not establish a conflict.
+HEAD covers tracked changes since the current commit. Replace HEAD with the approved base commit if agents made commits. Untracked files are excluded, so run `git add --intent-to-add .` first if the change created files. Only standard unquoted a/ and b/ paths are supported. Patch limit is 4 MiB. Manually confirm the patch source, scope and timing. A reported path missing from the patch, or a patch path no agent reported, blocks approval. A shared file alone does not establish a conflict.
 
 ## Reports and storage
 
@@ -105,9 +127,13 @@ Use trusted input directories and a private machine. Anyone with local access to
 3. Export a review request from the details panel or generate a scoped plan with the CLI. After the owning workflow performs a correction, import fresh evidence. [Decisions and history](https://github.com/manish8200/Orchestra-Review/blob/main/docs/decisions.md)
 4. For other tools, [import metadata](https://github.com/manish8200/Orchestra-Review/blob/main/docs/adapters.md) from Codex, Claude Code, Cursor, GitHub Actions or a custom adapter. These reports cannot qualify for approval.
 
-    node src/cli.ts request --demo --target REQ-003
-    node src/cli.ts dashboard --demo --policy examples/policy.json
-    node src/cli.ts history --db ../reviews.sqlite
+```
+node src/cli.ts request --demo --target REQ-003
+node src/cli.ts dashboard --demo --policy examples/policy.json
+node src/cli.ts history --db ../reviews.sqlite
+```
+
+Open CRITICAL and HIGH agent findings and objections block approval. Lower severities, and findings recorded without a severity, are listed under **Findings** for you to read.
 
 The stricter demo intentionally lacks AISOC scans and coverage. Use one private database per repository. To share only counts with an MCP client, launch Node with arguments `src/cli.ts mcp --demo` or replace the demo with a fixed local run directory. The stdio server implements the [2025-06-18 lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle) and one zero-argument tool named `review_summary`. It cannot change reports or read client-selected paths.
 
@@ -119,4 +145,8 @@ The stricter demo intentionally lacks AISOC scans and coverage. Use one private 
     npm run build
     npm pack --dry-run
 
-The TypeScript CLI runs directly on Node. The UI uses browser DOM APIs and local assets. The npm package targets public access on the alpha tag. Workflow data stays local. GitHub Actions checks the source on pushes and PRs. The [release workflow](https://github.com/manish8200/Orchestra-Review/blob/main/docs/release.md) needs an npm trusted publisher and a protected GitHub environment. See [validation](https://github.com/manish8200/Orchestra-Review/blob/main/docs/validation.md) and the versioned report contract in src/types.ts.
+The TypeScript CLI runs directly on Node. The UI uses browser DOM APIs and local assets. The npm package targets public access on the alpha tag. Workflow data stays local. GitHub Actions checks the source on pushes and PRs. No release workflow is configured. See [validation](docs/validation.md) and the versioned report contract in src/types.ts.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
