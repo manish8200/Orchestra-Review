@@ -7,8 +7,10 @@
 - The scheduled worker has a lease, retries and local notices, and `schedule resume` restarts it.
 - `schedule watch` now stops after four failed cycles in a row until `schedule resume`.
 - `--aisoc-cli` also checks the pinned AISOC `cli.mjs`.
+- Agent findings show their wording instead of only a severity, whatever field the agent used.
+- `correct` accepts the AI Orchestra 0.2.2 library as well as 0.2.1.
 
-## 0.9.0-alpha.4 (unreleased)
+## 0.9.0-alpha.4 (2026-12-31)
 
 - `--aisoc-cli` accepts forward slashes on Windows, and a failed live scan says whether to check the CLI path or the run.
 - Agent findings that use a `text` field show their wording instead of only a severity.
