@@ -15,7 +15,30 @@ From a source checkout, substitute `node src/cli.ts` for `orchestra-review`. The
 
 - [Cursor hooks](https://cursor.com/docs/agent/hooks) use version 1 with direct command handlers. Merge into the existing hooks arrays in `~/.cursor/hooks.json` or the trusted project’s `.cursor/hooks.json`.
 
-**Preserve AISOC and existing controls.** Never redirect the configuration command over a settings file. Keep existing handlers and matchers. Register the recorder once per event. Remove only the appended entries to disable recording. This tool does not install handlers, change trust, grant permissions or continue a turn.
+**Preserve AISOC and existing controls.** Never redirect the configuration command over a settings file. Keep existing handlers and matchers. Register the recorder once per event. To disable recording, remove only the recorder entries. `hooks config` changes no files. The recorder does not change trust, grant permissions or continue a turn.
+
+## Reversible setup
+
+These commands can add and remove the recorder for you. `PROVIDER` is `claude-code`, `codex` or `cursor`.
+
+```sh
+orchestra-review doctor
+orchestra-review hooks test PROVIDER
+orchestra-review hooks status PROVIDER --file /absolute/path/to/settings.json
+orchestra-review hooks install PROVIDER --file /absolute/path/to/settings.json
+orchestra-review hooks install PROVIDER --file /absolute/path/to/settings.json --apply
+orchestra-review hooks uninstall PROVIDER --file /absolute/path/to/settings.json --apply
+```
+
+`doctor` reports the local installation. `hooks test` records synthetic events in a temporary directory. Neither shows that your client runs the hooks.
+
+`install` and `uninstall` only preview until you add `--apply`. A preview reports `wouldChange` when `--apply` would act. `install` appends the recorder after your existing handlers and saves the original text to `<settings file>.orchestra-review.backup`. The file is rewritten as formatted JSON. The backup holds a full copy of your settings, so keep it as private as the settings file. `status` reports `drift` when the file differs from what was installed.
+
+If the file has not changed since install, `uninstall` restores the original bytes, or deletes a file that `install` created. If it has changed, our entries are removed, your other changes are kept and the JSON is reformatted. If a recorder command was edited and none matches the installed one, nothing is changed. Remove it by hand and run `uninstall` again. Check for edited entries after uninstalling if you changed only some of them, because those stay.
+
+The settings path must be absolute, and the file must be strict JSON without comments or duplicate keys. Reserved keys (`__proto__`, `constructor`, `prototype`), integers beyond the safe range and files with more than 20000 values or 40 levels are refused too. Linked files and files above 1 MiB are refused. On macOS and Linux the file and its folder must belong to you and not be writable by group or others, and the rewritten file is private to you (0600). If Node or Orchestra Review moved since install, run `uninstall`, then `install`.
+
+`--apply` holds a lock directory at `<settings file>.orchestra-review.backup.lock`. An interrupted run can leave it behind. Confirm that no other run is active, then delete that directory. It is never removed automatically.
 
 ## Capture and queue
 

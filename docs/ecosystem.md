@@ -22,17 +22,31 @@ From the project root, try one cycle before leaving a worker running.
     orchestra-review schedule status --project .
     orchestra-review schedule watch --project . --interval 60
 
-The foreground worker waits 60 seconds after each completed cycle by default. Pick 10–86400 seconds. Ctrl+C stops it. Use a single worker per project. It reads up to 100 tickets per cycle. Invalid tickets stay pending. `run` exits 1 for them, and `watch` reports them and continues. A ticket is removed only after a successful local database write. Multiple stops can refer to the same cumulative session stream. Identical reports deduplicate by content hash. Keep the private review store outside the project.
+The foreground worker waits 60 seconds after each completed cycle by default. Pick 10–86400 seconds. Ctrl+C stops it. It reads up to 100 tickets per cycle. Invalid tickets stay pending. `run` exits 1 for them, and `watch` reports them and continues. A ticket is removed only after a successful local database write. Multiple stops can refer to the same cumulative session stream. Identical reports deduplicate by content hash. Keep the private review store outside the project.
 
 To include an Orchestra workflow, pass a specific run and evidence. Substitute real paths. The same flags work with watch. Start a new worker when selecting a new run. The command reads its inputs again each cycle.
 
     orchestra-review schedule run --project . --run .orchestra/state/wf-ID --policy /trusted/policy.json --proof /trusted/proof.json --patch /trusted/changes.patch --aisoc-cli /trusted/aisoc/dist/aisoc.mjs --aisoc /trusted/coverage.json
 
-A one-shot cycle exits 2 when an Orchestra report fails eligibility, 1 on operational errors or 0 on successful processing. Hook-only success indicates ingestion. Hook observations remain separate from the Orchestra report and cannot satisfy acceptance gates. Use the returned db path and workflow.hash or a report hash to open a stored snapshot.
+A one-shot cycle exits 2 when an Orchestra report fails eligibility, 1 on operational errors or bad tickets, or 0 on successful processing. Bad tickets take precedence over a blocked report. Hook-only success indicates ingestion. Hook observations remain separate from the Orchestra report and cannot satisfy acceptance gates. Use the returned db path and workflow.hash or a report hash to open a stored snapshot.
 
     orchestra-review dashboard --db /private/reviews.sqlite --hash HASH --history
 
 Review history contains private notes. Refresh by reopening a newly saved hash. The scheduler is local and foreground only. It does not create an OS service or a cloud schedule.
+
+### Lease and retries
+
+One worker at a time can process a project. It holds a lease and renews it while it works. A second `run` exits 1, and a second `watch` waits and tries again. Ctrl+C releases the lease. A worker that was killed or crashed frees it within 10 minutes.
+
+A bad ticket is a ticket failure. It stays in the queue and does not use the retry budget. A cycle failure stops the whole cycle, for example an unreadable review database or a missing `--run` directory. Four cycle failures in a row, the first attempt and three retries, exhaust the budget and stop the worker. A successful cycle resets the count. A killed or crashed worker is not counted in the retry budget. Inspect the queue and evidence, then reset the counter from an interactive terminal.
+
+    orchestra-review schedule resume --project .
+
+Resuming only resets the retry counter. It approves and runs nothing.
+
+`schedule status` works while a worker is running. It shows the pending ticket count, recent reports and `worker`, with `failures` (consecutive cycle failures) and `expiry` (lease end in milliseconds since 1970, or 0 when free).
+
+Set `ORCHESTRA_REVIEW_NOTICES=1` to have `run` and `watch` print a line to stderr for `blocked`, `review-ready`, `stale` and `retries-exhausted`. Each report is announced once. The `retries-exhausted` notice can appear again after a resume.
 
 ## Correction handoff
 

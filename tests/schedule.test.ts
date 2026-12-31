@@ -6,6 +6,7 @@ import {join,resolve,dirname} from 'node:path'
 import {spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
 import {load} from '../src/storage.ts'
+import {worker} from '../src/worker.ts'
 
 function fixture(t){
   const dir=realpathSync(mkdtempSync(join(tmpdir(),'schedule-')))
@@ -98,4 +99,67 @@ test('run requires an explicit policy, and stale data fails closed',t=>{
   const p=run('--run',dir,'--policy',join(dir,'policy.json'),'--proof',join(dir,'proof.json'))
   assert.equal(p.status,2,p.stderr)
   assert.equal(JSON.parse(p.stdout).workflow.eligibleForHumanReview,false)
+})
+test('bad tickets alone never exhaust the worker',t=>{
+  const {cwd,cli,run}=fixture(t)
+  const queue=join(dirname(JSON.parse(run().stdout).db),'queue')
+  writeFileSync(join(queue,'untrusted.json'),'{}')
+  for(let i=0;i<5;i++){
+    const p=run()
+    assert.equal(p.status,1)
+    assert.match(p.stderr,/unresolved records/)
+  }
+  const status=()=>JSON.parse(cli(['schedule','status','--project',cwd]).stdout)
+  assert.equal(status().worker.failures,0)
+  cli(['hooks','capture','codex'],{cwd,session_id:'s',hook_event_name:'Stop'})
+  assert.equal(JSON.parse(run().stdout).reports.length,1)
+  assert.equal(status().pending,1)
+})
+test('a database failure counts toward the retry budget',t=>{
+  const {cwd,cli,run}=fixture(t)
+  const {db}=JSON.parse(run().stdout)
+  mkdirSync(db)
+  cli(['hooks','capture','codex'],{cwd,session_id:'s',hook_event_name:'Stop'})
+  assert.equal(run().status,1)
+  const w=worker(join(dirname(db),'worker.sqlite'))
+  const {failures}=w.status()
+  w.close()
+  assert.equal(failures,1)
+  assert.equal(readdirSync(join(dirname(db),'queue')).length,1)
+})
+test('a failing run shows the redacted error until retries are exhausted',t=>{
+  const {dir,run}=fixture(t)
+  const args=['--run',join(dir,'token=hunter2'),'--policy',resolve('examples/policy.json')]
+  for(let i=1;i<=4;i++){
+    const p=run(...args)
+    assert.equal(p.status,1)
+    assert.match(p.stderr,/ENOENT.*token=\[REDACTED\]/)
+    assert.doesNotMatch(p.stderr,/hunter2/)
+    assert.equal(/retries exhausted/.test(p.stderr),i===4)
+  }
+  assert.match(run().stderr,/retry budget exhausted/)
+})
+test('watch waits for a held lease while status stays usable',async t=>{
+  const {cwd,cli,run,env}=fixture(t)
+  const w=worker(join(dirname(JSON.parse(run().stdout).db),'worker.sqlite'))
+  w.acquire()
+  const p=spawn(process.execPath,[resolve('src/cli.ts'),'schedule','watch','--project',cwd,'--interval','10'],{cwd,env})
+  try{
+    const [message]=await once(p.stderr,'data')
+    assert.match(String(message),/Worker busy/)
+    const exited=await Promise.race([once(p,'exit').then(()=>true),new Promise(r=>setTimeout(r,1500,false))])
+    assert.equal(exited,false)
+    const status=cli(['schedule','status','--project',cwd])
+    assert.equal(status.status,0,status.stderr)
+    assert.ok(JSON.parse(status.stdout).worker.expiry>0)
+  }finally{
+    w.close()
+    if(p.exitCode===null&&p.signalCode===null){p.kill();await once(p,'exit')}
+  }
+})
+test('resume is refused without a terminal',t=>{
+  const {cwd,cli}=fixture(t)
+  const p=cli(['schedule','resume','--project',cwd])
+  assert.equal(p.status,1)
+  assert.match(p.stderr,/interactive terminal/)
 })

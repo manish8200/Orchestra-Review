@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-alpha.5 (unreleased)
+
+- `hooks install`, `status` and `uninstall` set up and remove the recorder reversibly, and `hooks test` checks it with synthetic events.
+- `doctor` reports the local installation.
+- The scheduled worker has a lease, retries and local notices, and `schedule resume` restarts it.
+- `schedule watch` now stops after four failed cycles in a row until `schedule resume`.
+- `--aisoc-cli` also checks the pinned AISOC `cli.mjs`.
+
 ## 0.9.0-alpha.4 (unreleased)
 
 - `--aisoc-cli` accepts forward slashes on Windows, and a failed live scan says whether to check the CLI path or the run.

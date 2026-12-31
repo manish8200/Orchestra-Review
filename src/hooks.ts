@@ -106,7 +106,7 @@ export function readHookReview(provider:string,text:string):Review{
   const report=adapt('custom',{id:rows[0].session,title:provider+' hook activity',tasks,events:events.map(e=>({kind:e.kind,task:e.task,timestamp:e.time}))})
   return {...report,source:provider,profile:provider,events,tasks}
 }
-function command(provider:string){
+export function command(provider:string){
   const quote=(path:string)=>{
     if(/[\r\n"$`%!]/.test(path))throw Error('Unsupported shell characters in installation path')
     return '"'+path+'"'
@@ -114,17 +114,16 @@ function command(provider:string){
   const cli=fileURLToPath(new URL(import.meta.url.endsWith('.ts')?'./cli.ts':'./cli.js',import.meta.url))
   return quote(process.execPath)+' '+quote(cli)+' hooks capture '+provider
 }
+export function fragment(provider:string){
+  const entry={type:'command',command:command(provider),timeout:10}
+  const handler=provider==='cursor'?{command:entry.command}:{hooks:[entry]}
+  return {version:provider==='cursor'?1:undefined,hooks:Object.fromEntries(eventsFor(provider).map(name=>[name,[handler]]))}
+}
 export async function hooks(args:string[]){
   const [action,provider]=args
   if(args.length!==2||!['config','capture'].includes(action))throw Error('hooks config|capture claude-code|codex|cursor')
-  const names=eventsFor(provider)
-  if(action==='config'){
-    const entry={type:'command',command:command(provider),timeout:10}
-    const handler=provider==='cursor'?{command:entry.command}:{hooks:[entry]}
-    console.log(JSON.stringify({version:provider==='cursor'?1:undefined,
-      hooks:Object.fromEntries(names.map(name=>[name,[handler]]))},null,2))
-    return
-  }
+  eventsFor(provider)
+  if(action==='config'){console.log(JSON.stringify(fragment(provider),null,2));return}
   // A local recorder failure must never override an existing permission or continuation decision.
   try{await capture(provider)}catch{console.error('Orchestra Review could not record this hook.')}
   console.log('{}')

@@ -10,7 +10,7 @@ Try it with synthetic data. Requires Node.js 24.12 or later.
 npx @manish8200/orchestra-review@alpha dashboard --demo
 ```
 
-This is an alpha (0.9.0-alpha.4). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+This is an alpha (0.9.0-alpha.5). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Works with
 
@@ -49,7 +49,7 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm pack
-npm install -g ./manish8200-orchestra-review-0.9.0-alpha.4.tgz
+npm install -g ./manish8200-orchestra-review-0.9.0-alpha.5.tgz
 orchestra-review --version
 ```
 
@@ -75,7 +75,7 @@ Optional `events.jsonl` adds execution history. The project check reads local fi
 
 ## 4. Connect your tools
 
-- [Claude Code, Codex and Cursor](https://github.com/manish8200/Orchestra-Review/blob/main/docs/hooks.md) – print a configuration fragment for your client and merge it alongside existing AISOC hooks. Installation leaves client settings unchanged.
+- [Claude Code, Codex and Cursor](https://github.com/manish8200/Orchestra-Review/blob/main/docs/hooks.md) – print a configuration fragment for your client and merge it alongside existing AISOC hooks, or use `orchestra-review hooks install` to preview a reversible setup and `--apply` to make it. Installing the package leaves client settings unchanged.
 - [Schedule reviews and queue corrections](https://github.com/manish8200/Orchestra-Review/blob/main/docs/ecosystem.md) – after a test session ends, run `orchestra-review schedule run --project .` and `orchestra-review schedule status --project .` from the same project root. The owning workflow executes any approved fixes.
 - [Update notifications](https://github.com/manish8200/Orchestra-Review/blob/main/docs/updates.md) – run `orchestra-review updates check` once or `orchestra-review updates enable` for daily checks on interactive dashboard launches. Install upgrades manually using step 1.
 

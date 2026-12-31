@@ -11,7 +11,7 @@ import { patchFiles } from './policy.ts'
 const digest='2ac5734617d09c195901cd24ac838feb23bd69aa67b73de3e08ebf1a5acb38c5'
 const codes=new Map([['allow',0],['block',2],['require_approval',3],['redact',4]])
 const checkRun='Check the validated snapshot, patch and AISOC configuration.'
-const checkCli='Give --aisoc-cli the absolute path of the unmodified AISOC 0.5.2 dist/aisoc.mjs, outside the project and in its exact letter case.'
+const checkCli='Give --aisoc-cli the absolute path of the unmodified AISOC 0.5.2 dist/aisoc.mjs, outside the project and in its exact letter case, with the unmodified cli.mjs beside it.'
 const levels=['LOW','MEDIUM','HIGH','CRITICAL']
 function requireValid(ok:unknown):asserts ok {
   if(!ok)throw Error('Unexpected AISOC input or result')
@@ -32,6 +32,10 @@ export function decisionMetadata(output:string,status:number|null) {
 
 async function verifyBundle(cli:string,root:string) {
   requireValid(cli.endsWith(sep+'dist'+sep+'aisoc.mjs'))
+  const implementation=join(dirname(cli),'cli.mjs')
+  const body=await lstat(implementation)
+  requireValid(body.isFile() && body.size<16*1024*1024 && await realpath(implementation)===implementation)
+  requireValid(createHash('sha256').update(await readFile(implementation)).digest('hex')==='2bbf49594774f8ce44c57e48417f70929b19754a6f29c764feb109093d45004a')
   const file=await lstat(cli)
   requireValid(file.isFile() && file.size<16*1024*1024 && await realpath(cli)===cli)
   const rel=relative(root,cli)

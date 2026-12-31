@@ -10,6 +10,7 @@ import {providers} from './adapters.ts'
 import {history} from './history.ts'
 import {recordDecision,blockers,correction,printable} from './decisions.ts'
 import {buildReport} from './pipeline.ts'
+import {manage,doctor} from './manage.ts'
 import {hooks} from './hooks.ts'
 import {updates,notify} from './updates.ts'
 import {schedule} from './schedule.ts'
@@ -18,6 +19,8 @@ import {correct} from './correct.ts'
 async function main(){
   const [action,...args]=process.argv.slice(2)
   if(action==='correct')return correct(args)
+  if(action==='doctor'&&!args.length)return console.log(JSON.stringify(doctor()))
+  if(action==='hooks'&&['status','install','uninstall','test'].includes(args[0]))return console.log(JSON.stringify(manage(args)))
   if(action==='hooks')return hooks(args)
   if(action==='updates')return updates(args)
   if(action==='schedule')return schedule(args)
@@ -30,10 +33,11 @@ async function main(){
   const usage=[
     'orchestra-review --version | init [--policy file] | policy validate [--policy file]',
     'orchestra-review dashboard --demo',
+    'orchestra-review doctor | hooks test PROVIDER | hooks status|install|uninstall PROVIDER --file ABSOLUTE_PATH [--apply]',
     'orchestra-review hooks config|capture claude-code|codex|cursor',
     'orchestra-review correct --project root --workflow ID --task ID --operation ID --library path [--enqueue]',
     'orchestra-review updates check|status|enable|disable',
-    'orchestra-review schedule run|watch|status --project root [--run dir --policy file --proof file --patch file --aisoc-cli path]',
+    'orchestra-review schedule run|watch|status|resume --project root [--run dir --policy file --proof file --patch file --aisoc-cli path]',
     '  --aisoc-cli /absolute/path/to/aisoc.mjs runs local scans on the supplied patch',
     'orchestra-review dashboard|report|html|mcp|import|validate|request|decide <run-dir> [--proof file] [--project root] [--patch file]',
     '  [--policy file --aisoc file] [--db file] [--history] [--port number]',

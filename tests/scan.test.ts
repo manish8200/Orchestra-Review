@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,realpathSync,rmSync,writeFileSync,symlinkSync} from 'node:fs'
+import {mkdtempSync,realpathSync,rmSync,writeFileSync,symlinkSync,mkdirSync,copyFileSync,appendFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {dirname,join} from 'node:path'
 import {decisionMetadata,scan} from '../src/scan.ts'
 import {snapshot} from '../src/snapshot.ts'
 import {review} from '../src/review.ts'
@@ -43,6 +43,14 @@ test('live pinned AISOC CLI integration, stale snapshots and symlinks',{skip:!cl
   const out=await scan(r,root,cli)
   assert.equal(out.scans[0].decision.action,'allow')
   assert.equal(out.scans[0].path,'a.txt')
+  const copy=realpathSync.native(mkdtempSync(join(tmpdir(),'orchestra-aisoc-')))
+  t.after(()=>rmSync(copy,{recursive:true,force:true}))
+  const dist=join(copy,'dist')
+  mkdirSync(dist)
+  for(const name of ['aisoc.mjs','cli.mjs'])copyFileSync(join(dirname(cli),name),join(dist,name))
+  assert.equal((await scan(r,root,join(dist,'aisoc.mjs'))).scans[0].decision.action,'allow')
+  appendFileSync(join(dist,'cli.mjs'),'\n')
+  await assert.rejects(scan(r,root,join(dist,'aisoc.mjs')),/Give --aisoc-cli/)
   writeFileSync(join(root,'a.txt'),'changed')
   await assert.rejects(scan(r,root,cli))
   symlinkSync(join(root,'a.txt'),join(root,'link.txt'))
