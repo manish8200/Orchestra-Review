@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: manish8200/ai-orchestra
-          ref: 2d699fd0ee12162af4771dde510a10f9292fa874
+          ref: c7f6f9442829bf760a0f85f66aed93c7050e9c21
           path: ai-orchestra
           persist-credentials: false
       - run: npm test
