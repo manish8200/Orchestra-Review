@@ -17,7 +17,7 @@ test('AISOC output is reduced to safe metadata and checked against exit status',
     assert.throws(()=>decisionMetadata(JSON.stringify({...result,...bad}),0))
 })
 async function setup(t){
-  const root=realpathSync(mkdtempSync(join(tmpdir(),'orchestra-scan-')))
+  const root=realpathSync.native(mkdtempSync(join(tmpdir(),'orchestra-scan-')))
   t.after(()=>rmSync(root,{recursive:true,force:true}))
   writeFileSync(join(root,'a.txt'),'sample text ok')
   const r=review({workflow_id:'run',requirement:'demo',tasks:{},snapshots:{validated:await snapshot(root)},gates:{snapshot:{passed:true}}},[])
