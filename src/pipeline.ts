@@ -44,9 +44,9 @@ export async function buildReport(dir:string,v:Options):Promise<Review>{
       try{
         const live=await scan(result,v.project!,cli)
         evidence={...(live as object),coverage}
-      }catch{
+      }catch(e){
         evidence=undefined
-        result.checks.push({name:'Live scan',status:'unverified',detail:'AISOC unavailable or snapshot changed. Check the CLI, policy, patch and workspace.'})
+        result.checks.push({name:'Live scan',status:'unverified',detail:(e as Error).message})
         result.issues.push('Live AISOC scan could not be verified.')
       }
     }

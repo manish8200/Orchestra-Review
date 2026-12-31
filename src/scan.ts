@@ -10,6 +10,8 @@ import { patchFiles } from './policy.ts'
 // Review this constant and the output contract together before updating.
 const digest='2ac5734617d09c195901cd24ac838feb23bd69aa67b73de3e08ebf1a5acb38c5'
 const codes=new Map([['allow',0],['block',2],['require_approval',3],['redact',4]])
+const checkRun='Check the validated snapshot, patch and AISOC configuration.'
+const checkCli='Give --aisoc-cli the absolute path of the unmodified AISOC 0.5.2 dist/aisoc.mjs, outside the project and in its exact letter case.'
 const levels=['LOW','MEDIUM','HIGH','CRITICAL']
 function requireValid(ok:unknown):asserts ok {
   if(!ok)throw Error('Unexpected AISOC input or result')
@@ -29,7 +31,7 @@ export function decisionMetadata(output:string,status:number|null) {
 }
 
 async function verifyBundle(cli:string,root:string) {
-  requireValid(isAbsolute(cli) && resolve(cli)===cli && cli.endsWith(sep+'dist'+sep+'aisoc.mjs'))
+  requireValid(cli.endsWith(sep+'dist'+sep+'aisoc.mjs'))
   const file=await lstat(cli)
   requireValid(file.isFile() && file.size<16*1024*1024 && await realpath(cli)===cli)
   const rel=relative(root,cli)
@@ -53,7 +55,8 @@ async function pathToScan(root:string,path:string,deleted:boolean) {
   return current
 }
 
-export async function scan(report:Review,project:string,aisocCli:string):Promise<unknown> {
+export async function scan(report:Review,project:string,cliPath:string):Promise<unknown> {
+  let advice=checkRun
   try{
     requireValid(report.source==='orchestra' && report.id && report.snapshot &&
       report.checks.filter(c=>c.name==='snapshot').length===1 &&
@@ -62,7 +65,11 @@ export async function scan(report:Review,project:string,aisocCli:string):Promise
     requireValid(files && files.length>0 && files.length<=250)
     const root=resolve(project)
     requireValid(await realpath(root)===root)
+    advice=checkCli
+    requireValid(isAbsolute(cliPath))
+    const aisocCli=resolve(cliPath)
     await verifyBundle(aisocCli,root)
+    advice=checkRun
     requireValid(await snapshot(root)===report.snapshot)
     const env:NodeJS.ProcessEnv={}
     for(const key of ['HOME','USERPROFILE','APPDATA','LOCALAPPDATA','SystemRoot','XDG_CONFIG_HOME',
@@ -90,6 +97,6 @@ export async function scan(report:Review,project:string,aisocCli:string):Promise
     return {workflowId:report.id,snapshot:report.snapshot,scans}
   }catch{
     // Child output, filesystem errors and parser messages can contain sensitive text.
-    throw Error('Live AISOC scan unavailable. Check the validated snapshot, patch, pinned CLI and AISOC configuration.')
+    throw Error('Live AISOC scan unavailable. '+advice)
   }
 }

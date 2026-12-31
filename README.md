@@ -10,7 +10,7 @@ Try it with synthetic data. Requires Node.js 24.12 or later.
 npx @manish8200/orchestra-review@alpha dashboard --demo
 ```
 
-This is an alpha (0.9.0-alpha.3). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+This is an alpha (0.9.0-alpha.4). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Works with
 
@@ -21,6 +21,8 @@ This is an alpha (0.9.0-alpha.3). [Changelog](CHANGELOG.md) · [Contributing](CO
 | Orchestra Review | Review. Shows the evidence behind a run before a person approves it. |
 
 Each tool works on its own. Orchestra Review reads AI Orchestra run directories and can check [AISOC scan results](docs/policy.md) against a policy. Approval needs a run from AI Orchestra 0.2.0 or later. Runs from 0.1.x can be displayed, but they lack operation IDs and the `workflow_safety` gate, and they hash the project differently, so `--project` reports them as stale.
+
+Approval also needs the STANDARD or DEEP profile. The QUICK profile skips the independent review and the tests gate, so its runs can be displayed but not approved. AI Orchestra picks QUICK for small, low-risk changes. Start the request with `standard` to choose the fuller profile.
 
 ## How it works
 
@@ -47,7 +49,7 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm pack
-npm install -g ./manish8200-orchestra-review-0.9.0-alpha.3.tgz
+npm install -g ./manish8200-orchestra-review-0.9.0-alpha.4.tgz
 orchestra-review --version
 ```
 

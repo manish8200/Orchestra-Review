@@ -135,7 +135,7 @@ export function review(state: unknown, events: unknown[], proof?: unknown): Revi
     const result = record(tasks.get(row.id)?.result ?? {}, 'result');
     array(result.findings, 'findings').forEach((f, i) => {
       if (Object.hasOwn(resolutions, row.id + '#' + i)) return;
-      const detail = isRecord(f) ? [f.severity, f.title || f.description || f.reason || f.message || f.category]
+      const detail = isRecord(f) ? [f.severity, f.title || f.description || f.reason || f.message || f.text || f.category]
         .map(str).filter(Boolean).join(' · ') : str(f);
       const severity = isRecord(f) ? str(f.severity) : '';
       const text = detail || 'Finding ' + (i + 1);

@@ -28,9 +28,16 @@ async function setup(t){
 test('rejects arbitrary executables without echoing child output or private paths',async t=>{
   const {r,root}=await setup(t)
   for(const path of ['relative.mjs',process.execPath,join(root,'a.txt')])
-    await assert.rejects(scan(r,root,path),/Live AISOC scan unavailable/)
+    await assert.rejects(scan(r,root,path),/Live AISOC scan unavailable\. Give --aisoc-cli/)
 })
 const cli=process.env.ORCHESTRA_TEST_AISOC
+test('live scan accepts forward slashes in the AISOC path',{skip:!cli},async t=>{
+  const {r,root}=await setup(t)
+  const out=await scan(r,root,cli.replaceAll('\\','/'))
+  assert.equal(out.scans[0].decision.action,'allow')
+  writeFileSync(join(root,'a.txt'),'changed')
+  await assert.rejects(scan(r,root,cli),/Check the validated snapshot/)
+})
 test('live pinned AISOC CLI integration, stale snapshots and symlinks',{skip:!cli},async t=>{
   const {r,root}=await setup(t)
   const out=await scan(r,root,cli)
