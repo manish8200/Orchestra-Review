@@ -7,7 +7,10 @@ import re
 import sys
 import types
 
-PIN = '0141e067512a473808865d62eb1ee8ecbc9874ef3983e82b115975aff51e1bd3'
+PINS = {
+    '0141e067512a473808865d62eb1ee8ecbc9874ef3983e82b115975aff51e1bd3',  # 0.2.1
+    '071ba271031ed0cc8cd18ddf82d96e0cc810666a4d68aecb0e72f7d57f88ff0e',  # 0.2.2
+}
 
 
 def require(condition):
@@ -27,7 +30,7 @@ def main():
     source = Path(a.library).resolve(strict=True)
     require(source.is_file() and source.stat().st_size < 200000 and root not in source.parents)
     code = source.read_text(encoding='utf-8').rstrip()
-    require(hashlib.sha256(code.encode()).hexdigest() == PIN)
+    require(hashlib.sha256(code.encode()).hexdigest() in PINS)
     # Execute exactly the verified, normalized source with isolated Python imports.
     lib = types.ModuleType('orchestra_lib')
     exec(compile(code, str(source), 'exec'), lib.__dict__)

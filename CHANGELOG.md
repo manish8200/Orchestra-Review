@@ -3,7 +3,8 @@
 ## 0.9.0-alpha.4 (unreleased)
 
 - `--aisoc-cli` accepts forward slashes on Windows, and a failed live scan says whether to check the CLI path or the run.
-- Agent findings that use a `text` field show their wording instead of only a severity.
+- Agent findings show their wording instead of only a severity, whatever field the agent used.
+- `correct` accepts the AI Orchestra 0.2.2 library as well as 0.2.1.
 - The README explains that approval needs a STANDARD or DEEP AI Orchestra run.
 
 ## 0.9.0-alpha.3 (2026-12-31)

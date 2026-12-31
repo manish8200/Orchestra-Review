@@ -93,12 +93,14 @@ test('rejects ambiguous identity, malformed state and cross-workflow logs', () =
   assert.throws(() => review(state,[]),/Duplicate/);
 });
 
-test('findings that use a text field keep their wording', () => {
+test('findings keep their wording whatever the field is called', () => {
   const {state, proof} = fixture();
   const dev:any = state.tasks.dev;
-  dev.result.findings = [{id:'F1', severity:'INFORMATIONAL', text:'syntax check only'}, {severity:'HIGH', text:'key in log'}];
+  dev.result.findings = [{id:'F1', severity:'INFORMATIONAL', text:'syntax check only'}, {severity:'HIGH', text:'key in log'},
+    {id:'F3', severity:'INFORMATIONAL', type:'verification', statement:'all tests pass', evidence_ref:'E2'}, {severity:'LOW', category:'tests', file:'a.js'}];
   const r = review(state,[],proof);
   assert.equal(r.findings![0].detail,'INFORMATIONAL · syntax check only');
+  assert.deepEqual(r.findings!.slice(1,3).map(f => f.detail),['INFORMATIONAL · all tests pass','LOW · tests']);
   assert.deepEqual(r.issues,['dev · HIGH · key in log']);
 });
 

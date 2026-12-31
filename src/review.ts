@@ -80,6 +80,15 @@ function note(id: string, title: string, severity: string, tasks: string[], deta
   };
 }
 
+// Agents name the text of a finding freely, so fall back to its longest text value.
+function wording(f: RecordValue): string {
+  const known = f.title || f.description || f.reason || f.message;
+  if (known) return str(known);
+  const other = Object.entries(f).filter(([key]) => !['id', 'severity', 'type', 'category', 'file', 'path'].includes(key))
+    .map(([, value]) => str(value)).sort((a, b) => b.length - a.length)[0];
+  return other || str(f.category);
+}
+
 function inspect(link: Link, task: RecordValue | undefined, evidence: RecordValue[]): Finding {
   if (!task || task.role !== 'executor' || !str(task.operation_id).trim())
     return {status: 'unverified', reason: 'No executor attempt for this link.'};
@@ -135,8 +144,8 @@ export function review(state: unknown, events: unknown[], proof?: unknown): Revi
     const result = record(tasks.get(row.id)?.result ?? {}, 'result');
     array(result.findings, 'findings').forEach((f, i) => {
       if (Object.hasOwn(resolutions, row.id + '#' + i)) return;
-      const detail = isRecord(f) ? [f.severity, f.title || f.description || f.reason || f.message || f.text || f.category]
-        .map(str).filter(Boolean).join(' · ') : str(f);
+      const detail = isRecord(f) ? [str(f.severity), wording(f)]
+        .filter(Boolean).join(' · ') : str(f);
       const severity = isRecord(f) ? str(f.severity) : '';
       const text = detail || 'Finding ' + (i + 1);
       if (isBlocking(severity)) issues.push(row.id + ' · ' + text);
