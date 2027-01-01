@@ -10,7 +10,7 @@ Try it with synthetic data. Requires Node.js 24.12 or later.
 npx @manish8200/orchestra-review@alpha dashboard --demo
 ```
 
-This is an alpha (0.9.0-alpha.5). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+This is an alpha (0.9.0-alpha.6). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Works with
 
@@ -49,7 +49,7 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm pack
-npm install -g ./manish8200-orchestra-review-0.9.0-alpha.5.tgz
+npm install -g ./manish8200-orchestra-review-0.9.0-alpha.6.tgz
 orchestra-review --version
 ```
 
@@ -65,7 +65,7 @@ orchestra-review policy validate
 
 ## 3. Review an AI Orchestra run
 
-From your project root, after a run finishes:
+From your project root, after a run finishes (0.9.0-alpha.6 or newer):
 
 ```sh
 orchestra-review review

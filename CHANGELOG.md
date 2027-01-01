@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0-alpha.6 (2027-01-01)
 
 - `review` collects the evidence for a run in one command. It picks the latest finished run, builds the patch from a Git commit, finds AISOC, asks which test proves each requirement and opens the result.
 - `review --lcov` calculates coverage of the changed lines. A changed code file missing from the report leaves coverage unverified.
@@ -8,7 +8,7 @@
 - A policy can accept a coverage shortfall for one workflow until a set time, with a recorded reason. Older versions reject a policy that uses this.
 - `schedule register` and `--all` let one worker process the hook records of several projects.
 
-## 0.9.0-alpha.5 (unreleased)
+## 0.9.0-alpha.5 (2027-01-01)
 
 - `hooks install`, `status` and `uninstall` set up and remove the recorder reversibly, and `hooks test` checks it with synthetic events.
 - `doctor` reports the local installation.
