@@ -8,7 +8,7 @@ const levels=['LOW','MEDIUM','HIGH','CRITICAL']
 const check=(rule:string,status:Status,detail:string):Check=>({name:'Policy / '+rule,status,detail})
 
 function settings(raw:unknown) {
-  const allowed=['version','requiredChecks','minimumChangedLineCoverage','requireAISOC','aisocPolicyVersion','blockAt']
+  const allowed=['version','requiredChecks','minimumChangedLineCoverage','requireAISOC','aisocPolicyVersion','blockAt','coverageExceptions']
   if(!object(raw) || raw.version!==1 || Object.keys(raw).some(k=>!allowed.includes(k)))
     throw Error('Expected policy version 1 and supported policy fields')
   const names=raw.requiredChecks
@@ -23,7 +23,23 @@ function settings(raw:unknown) {
      (aisocPolicyVersion!==undefined && !word(aisocPolicyVersion)) ||
      (!requireAISOC && (aisocPolicyVersion!==undefined || raw.blockAt!==undefined)))
     throw Error('Invalid AISOC policy settings')
-  return {names,coverage,requireAISOC,aisocPolicyVersion,level}
+  const exceptions=raw.coverageExceptions===undefined?[]:raw.coverageExceptions
+  if(!Array.isArray(exceptions) || (coverage===undefined&&exceptions.length) || !exceptions.every(isException))
+    throw Error('Each coverage exception needs only workflowId, reason and an expires time with a time zone')
+  return {names,coverage,requireAISOC,aisocPolicyVersion,level,exceptions}
+}
+
+type Exception={workflowId:string,reason:string,expires:string}
+function isException(v:unknown):v is Exception {
+  return object(v) && Object.keys(v).length===3 && word(v.workflowId) && word(v.reason) && word(v.expires) &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/.test(v.expires) && Number.isFinite(Date.parse(v.expires))
+}
+
+// Only a measured shortfall can be excepted. Missing or stale evidence still blocks.
+function excepted(result:Check, exceptions:Exception[], workflowId:string):Check {
+  const e=exceptions.find(x=>x.workflowId===workflowId && Date.parse(x.expires)>Date.now())
+  if(result.status!=='failed'||!e)return result
+  return {...result,status:'verified',detail:result.detail+' Excepted until '+e.expires+': '+e.reason}
 }
 
 function coverageCheck(raw:unknown, minimum:number):Check {
@@ -111,7 +127,7 @@ export function evaluatePolicy(report:Review, policy:unknown, aisoc?:unknown):Re
   const invalid=(rule:string)=>input?check(rule,'stale','Evidence requires the matching workflow and validated snapshot.'):
     check(rule,'unverified','No matching evidence supplied.')
   if(opts.coverage!==undefined)
-    out.push(bound ? coverageCheck(input?.coverage,opts.coverage) : invalid('Changed line coverage'))
+    out.push(bound ? excepted(coverageCheck(input?.coverage,opts.coverage),opts.exceptions,report.id) : invalid('Changed line coverage'))
   if(opts.requireAISOC || input?.scans!==undefined)
     out.push(bound ? scanCheck(report,input?.scans,opts) : invalid('AISOC'))
   return out

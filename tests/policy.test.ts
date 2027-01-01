@@ -35,6 +35,18 @@ test('changed line coverage rejects missing and malformed counts',()=>{
     assert.equal(status({...input,coverage},'Changed line coverage'),'unverified')
   assert.equal(status({...input,coverage:{covered:799,total:1000}},'Changed line coverage'),'failed')
 })
+test('an unexpired exception covers a measured shortfall for one workflow only',()=>{
+  const low={...input,coverage:{covered:1,total:5}}
+  const check=(exception:Record<string,string>,evidence:unknown=low)=>evaluatePolicy(make(),{...policy,coverageExceptions:[exception]},evidence)
+    .find(c=>c.name==='Policy / Changed line coverage')!
+  const ok={workflowId:'run',reason:'generated client',expires:'2999-01-01T00:00:00Z'}
+  assert.equal(check(ok).status,'verified')
+  assert.match(check(ok).detail,/1 of 5 .*Excepted until 2999.*generated client/)
+  assert.equal(check({...ok,expires:'2000-01-01T00:00:00Z'}).status,'failed')
+  assert.equal(check({...ok,workflowId:'other'}).status,'failed')
+  assert.equal(check(ok,{...input,coverage:undefined}).status,'unverified')
+  for(const bad of [{...ok,expires:'2999-01-01'},{...ok,reason:''},{...ok,rule:'aisoc'}])assert.throws(()=>check(bad))
+})
 test('snapshot drift or wrong workflow prevents use of the evidence',()=>{
   assert.equal(status({...input,snapshot:'wrong'}),'stale')
   assert.equal(status({...input,workflowId:'other'},'Changed line coverage'),'stale')

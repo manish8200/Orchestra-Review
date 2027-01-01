@@ -11,6 +11,7 @@ Pass a reviewed JSON policy to the CLI with `--policy examples/policy.json`. Kee
 | `minimumChangedLineCoverage` | Optional percentage from 0 through 100. Applies only to changed executable lines. |
 | `requireAISOC` | Required boolean. Set true to require one scan per non-deleted path in the supplied patch. |
 | `blockAt` | Optional minimum detection severity, LOW, MEDIUM, HIGH (default) or CRITICAL. |
+| `coverageExceptions` | Optional list of `{"workflowId", "reason", "expires"}`. Accepts a measured coverage shortfall for that one workflow until the given time, such as `2027-02-01T00:00:00Z`. The check detail records the reason. It does not cover missing or stale coverage, or any other check. |
 | `aisocPolicyVersion` | Optional exact approved AISOC policy version. Pin this for reproducible checks. |
 
 Every policy check must be verified to pass. The snapshot gate and evidence for every requirement are always required. Missing, duplicated or skipped source gates cannot satisfy policy. A requirement link verifies consistency with an executor record. Inspect actual test coverage separately. A successful source gate is a recorded result and can be inaccurate. An unverified mandatory check needs evidence. A stale check needs a fresh run. A failed check needs remediation. An AISOC approval request must be resolved independently. Supplying a policy never grants approval.
