@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `review` collects the evidence for a run in one command. It picks the latest finished run, builds the patch from a Git commit, finds AISOC, asks which test proves each requirement and opens the result.
+
 ## 0.9.0-alpha.5 (unreleased)
 
 - `hooks install`, `status` and `uninstall` set up and remove the recorder reversibly, and `hooks test` checks it with synthetic events.

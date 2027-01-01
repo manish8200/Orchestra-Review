@@ -3,16 +3,15 @@ import {lstatSync,realpathSync} from 'node:fs'
 import {delimiter,isAbsolute,join,relative,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-function real(path:string){
+export function real(path:string){
   try{return realpathSync.native(path)}catch{return resolve(path)}
 }
-function inside(root:string,path:string){
+export function inside(root:string,path:string){
   const rel=relative(root,path)
   return !rel||(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep))
 }
 // Windows starts a bare program name from the current folder first, which an agent may be able to write to.
-export function findPython(roots:string[],path=process.env.PATH??''):string|undefined{
-  const name=process.platform==='win32'?'python.exe':'python3'
+export function findProgram(name:string,roots:string[],path=process.env.PATH??''):string|undefined{
   const blocked=roots.map(real)
   for(const dir of path.split(delimiter).map(d=>d.replace(/^"(.*)"$/,'$1'))){
     if(!isAbsolute(dir))continue
@@ -20,6 +19,9 @@ export function findPython(roots:string[],path=process.env.PATH??''):string|unde
     try{if(lstatSync(file).isDirectory())continue}catch{continue}
     if(![real(dir),real(file)].some(p=>blocked.some(root=>inside(root,p))))return file
   }
+}
+export function findPython(roots:string[],path?:string){
+  return findProgram(process.platform==='win32'?'python.exe':'python3',roots,path)
 }
 export function correct(args:string[]){
   const at=args.findIndex(a=>a==='--project'||a.startsWith('--project='))

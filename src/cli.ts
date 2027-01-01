@@ -15,10 +15,12 @@ import {hooks} from './hooks.ts'
 import {updates,notify} from './updates.ts'
 import {schedule} from './schedule.ts'
 import {correct} from './correct.ts'
+import {collect} from './collect.ts'
 
 async function main(){
   const [action,...args]=process.argv.slice(2)
   if(action==='correct')return correct(args)
+  if(action==='review')return collect(args)
   if(action==='doctor'&&!args.length)return console.log(JSON.stringify(doctor()))
   if(action==='hooks'&&['status','install','uninstall','test'].includes(args[0]))return console.log(JSON.stringify(manage(args)))
   if(action==='hooks')return hooks(args)
@@ -33,6 +35,7 @@ async function main(){
   const usage=[
     'orchestra-review --version | init [--policy file] | policy validate [--policy file]',
     'orchestra-review dashboard --demo',
+    'orchestra-review review [--project root] [--run dir] [--base commit] [--links file] [--approve --note text]',
     'orchestra-review doctor | hooks test PROVIDER | hooks status|install|uninstall PROVIDER --file ABSOLUTE_PATH [--apply]',
     'orchestra-review hooks config|capture claude-code|codex|cursor',
     'orchestra-review correct --project root --workflow ID --task ID --operation ID --library path [--enqueue]',

@@ -65,6 +65,23 @@ orchestra-review policy validate
 
 ## 3. Review an AI Orchestra run
 
+From your project root, after a run finishes:
+
+```sh
+orchestra-review review
+```
+
+It takes the latest run, builds the patch against `HEAD` including new files, runs AISOC if `@manish8200/aisoc@0.5.2` is on PATH, and uses the policy from step 2. For each requirement it asks which test proves it. It cannot check that the named test does. Press Enter to leave a requirement unproven. It lists what blocks approval and opens the dashboard.
+
+- `--base <commit>` is needed if commits were made during the run.
+- `--links <file>` answers the test questions without a terminal, as `{"requirement text": "test name"}`.
+- `--aisoc <file>` supplies [changed line coverage](https://github.com/manish8200/Orchestra-Review/blob/main/docs/policy.md), which is not calculated yet.
+- `--approve --note "..."` asks you to confirm the approval in the terminal.
+
+Files changed before the run and untouched since are left out and listed. Files ignored by Git are not in the patch. Patch and links are saved under `~/.orchestra-review/projects`, outside the project.
+
+To supply each input yourself, use the commands below.
+
 From your project root, replace `wf-ID` with an actual run folder containing `state.json` and replace the policy path with the one printed above.
 
 ```sh
