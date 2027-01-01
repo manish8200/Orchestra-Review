@@ -70,7 +70,7 @@ test('patch comparison identifies omissions without executing or interpreting co
 test('findings, paired diff views and review history render from a saved report',()=>{
  const reportData=structuredClone(report)
  attachPatch(reportData,'diff --git a/src/logger.ts b/src/logger.ts\n@@ -1 +1 @@\n-old()\n+updated()')
- reportData.history=[{time:'2026-12-29',workflow:'run-one',flags:['tests'],decisions:[],hash:'123',verified:1,total:2,retries:1,failures:0,durationSeconds:10}]
+ reportData.history=[{time:'2026-12-29',workflow:'run-one',flags:['tests'],decisions:[],hash:'123',verified:1,total:2,retries:1,failures:0,durationSeconds:10,snapshot:'abc123',blockers:2}]
  const dom=new JSDOM(portable(reportData),{runScripts:'dangerously',beforeParse(w){
   w.HTMLElement.prototype.scrollIntoView=()=>{}
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
@@ -82,6 +82,7 @@ test('findings, paired diff views and review history render from a saved report'
  assert.match(d.querySelector('#details').textContent,/Shared file/)
  tab('History')
  assert.match(d.querySelector('#view').textContent,/run-one/)
+ assert.match(d.querySelector('#view').textContent,/2 blockers.*Snapshot abc123/)
  tab('Changes')
  ;[...d.querySelectorAll('#view .row')].find(b=>b.textContent.includes('logger.ts')).click()
  const panes=d.querySelectorAll('.split pre')

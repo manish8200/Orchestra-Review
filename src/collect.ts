@@ -6,14 +6,16 @@ import {delimiter,dirname,isAbsolute,join,resolve} from 'node:path'
 import {createInterface} from 'node:readline/promises'
 import {parseArgs} from 'node:util'
 import {inside,real} from './correct.ts'
+import {changedCoverage} from './coverage.ts'
 import {blockers,printable,recordDecision} from './decisions.ts'
+import {history} from './history.ts'
 import {buildPatch} from './git.ts'
 import {buildReport} from './pipeline.ts'
 import {validatePolicy} from './policy.ts'
 import {serve} from './server.ts'
 import {readProof,readRun,save} from './storage.ts'
 
-const usage='review [--project dir] [--run dir] [--base commit] [--links file] [--policy file] [--aisoc coverage] [--aisoc-cli path] [--db file] [--port number] [--approve --note text]'
+const usage='review [--project dir] [--run dir] [--base commit] [--links file] [--policy file] [--lcov file | --aisoc coverage] [--aisoc-cli path] [--db file] [--port number] [--approve --note text]'
 const finished=['COMPLETED','PARTIALLY_COMPLETED','BLOCKED','FAILED','CANCELLED']
 type Data=Record<string,unknown>
 const object=(v:unknown):v is Data=>typeof v==='object'&&v!==null&&!Array.isArray(v)
@@ -88,10 +90,10 @@ async function testLinks(state:Data,given:unknown){
 export async function collect(args:string[]){
   const str={type:'string'} as const
   const {values:v,positionals}=parseArgs({args,allowPositionals:true,options:{
-    project:str,run:str,base:str,links:str,policy:str,aisoc:str,'aisoc-cli':str,db:str,port:str,note:str,approve:{type:'boolean'},help:{type:'boolean',short:'h'}
+    project:str,run:str,base:str,links:str,policy:str,lcov:str,aisoc:str,'aisoc-cli':str,db:str,port:str,note:str,approve:{type:'boolean'},help:{type:'boolean',short:'h'}
   }})
   if(v.help){console.log('orchestra-review '+usage);return}
-  if(positionals.length||v.note&&!v.approve||v.approve&&!v.note?.trim())throw Error(usage)
+  if(positionals.length||v.note&&!v.approve||v.approve&&!v.note?.trim()||v.lcov&&v.aisoc)throw Error(usage)
   const port=Number(v.port??0)
   if(!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid port')
   const project=real(resolve(v.project??'.'))
@@ -101,6 +103,8 @@ export async function collect(args:string[]){
   const policy=v.policy??join(home,'policy.json')
   if(!existsSync(policy))throw Error('No policy at '+policy+'. Run orchestra-review init first, or pass --policy.')
   validatePolicy(readProof(policy))
+  // A coverage file inside the project would change the validated snapshot.
+  if(v.lcov&&inside(project,real(resolve(v.lcov))))throw Error('Write the lcov file outside the project')
 
   const run=v.run?resolve(v.run):latestRun(project)
   const state=readRun(run).state
@@ -129,9 +133,20 @@ export async function collect(args:string[]){
     writeFileSync(proof,JSON.stringify({workflowId:id,snapshot,links},null,2),{mode:0o600})
   }
 
+  let coverage=v.aisoc
+  if(v.lcov){
+    const result=changedCoverage(project,patch,v.lcov)
+    if(result.excluded.length)console.error('Not counted as code under test: '+result.excluded.map(printable).join(', '))
+    if(result.coverage&&snapshot){
+      console.error('Coverage: '+result.coverage.covered+' of '+result.coverage.total+' changed lines')
+      coverage=join(work,'coverage.json')
+      writeFileSync(coverage,JSON.stringify({workflowId:id,snapshot,coverage:result.coverage},null,2),{mode:0o600})
+    }else console.error('Coverage not calculated: '+(result.problems.map(printable).join(', ')||'the run has no validated snapshot'))
+  }
+
   const cli=v['aisoc-cli']??findAisoc(project)
   if(!cli)console.error('AISOC was not found on PATH. Install @manish8200/aisoc@0.5.2 or pass --aisoc-cli.')
-  const report=await buildReport(run,{project,policy,proof,patch:patchFile,aisoc:v.aisoc,'aisoc-cli':cli})
+  const report=await buildReport(run,{project,policy,proof,patch:patchFile,aisoc:coverage,'aisoc-cli':cli})
   const db=v.db??join(store,'reviews.sqlite')
   const hash=save(db,report)
   const reasons=[...new Set(blockers(report))]
@@ -143,6 +158,7 @@ export async function collect(args:string[]){
     return
   }
   if(!process.stdout.isTTY)return
+  report.history=history(db).filter(h=>h.workflow===id)
   const server=serve(report,port)
   await once(server,'listening')
   const addr=server.address()

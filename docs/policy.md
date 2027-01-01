@@ -39,7 +39,7 @@ Supply a separate JSON file via `--aisoc` for changed-line counts and AISOC resu
 }
 ```
 
-1. From trusted CI, compute covered and total changed executable lines for the reviewed diff. Omit coverage only when no minimum is configured. A zero denominator remains unverified.
+1. From trusted CI, compute covered and total changed executable lines for the reviewed diff. Omit coverage only when no minimum is configured. A zero denominator remains unverified. `orchestra-review review --lcov` computes these counts for you.
 2. On that same snapshot run `aisoc scan --file src/messages.ts --destination external --json` for each applicable file. Preserve nonzero decisions for review. Extract the fields in the example and each detection's `severity` from the JSON that [AISOC](https://www.npmjs.com/package/@manish8200/aisoc) prints. Keep reports and raw output private. Discard `sanitizedContent`, descriptions, reasons and other free text.
 3. Bind the results to the workflow ID and validated snapshot. Use repository-relative paths with forward slashes. The adapter checks exact path membership against the supplied patch, ignoring explicit Git deletions. Empty patches and deletion-only patches require manual review. Missing evidence, mismatched IDs or mixed policy versions cannot pass.
 

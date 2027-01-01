@@ -71,11 +71,12 @@ From your project root, after a run finishes:
 orchestra-review review
 ```
 
-It takes the latest run, builds the patch against `HEAD` including new files, runs AISOC if `@manish8200/aisoc@0.5.2` is on PATH, and uses the policy from step 2. For each requirement it asks which test proves it. It cannot check that the named test does. Press Enter to leave a requirement unproven. It lists what blocks approval and opens the dashboard.
+It takes the latest run, builds the patch against `HEAD` including new files, runs AISOC if `@manish8200/aisoc@0.5.2` is on PATH, and uses the policy from step 2. For each requirement it asks which test proves it. It cannot check that the named test does. Press Enter to leave a requirement unproven. It lists what blocks approval and opens the dashboard, where History shows each saved review of this run with its snapshot, blocker count and your decisions.
 
 - `--base <commit>` is needed if commits were made during the run.
 - `--links <file>` answers the test questions without a terminal, as `{"requirement text": "test name"}`.
-- `--aisoc <file>` supplies [changed line coverage](https://github.com/manish8200/Orchestra-Review/blob/main/docs/policy.md), which is not calculated yet.
+- `--lcov <file>` calculates coverage of the changed lines from a report you create after your last edit, saved outside the project. With Node: `node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=<file>`. Test files, blank lines and single-line comments are not counted. Node also marks block comment lines as run, which can raise the figure. Coverage stays unverified if a changed code file is missing from the report. Nothing proves which tests produced it.
+- `--aisoc <file>` supplies [changed line counts](https://github.com/manish8200/Orchestra-Review/blob/main/docs/policy.md) computed elsewhere, instead of `--lcov`.
 - `--approve --note "..."` asks you to confirm the approval in the terminal.
 
 Files changed before the run and untouched since are left out and listed. Files ignored by Git are not in the patch. Patch and links are saved under `~/.orchestra-review/projects`, outside the project.

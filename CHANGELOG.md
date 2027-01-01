@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `review` collects the evidence for a run in one command. It picks the latest finished run, builds the patch from a Git commit, finds AISOC, asks which test proves each requirement and opens the result.
+- `review --lcov` calculates coverage of the changed lines. A changed code file missing from the report leaves coverage unverified.
+- The dashboard opened by `review` shows the run's saved reviews, each with its snapshot, blocker count and decisions.
 
 ## 0.9.0-alpha.5 (unreleased)
 

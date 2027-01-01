@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {execFileSync,spawn,spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {once} from 'node:events'
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,utimesSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -107,6 +107,23 @@ test('runs nothing configured in the project and refuses hidden changes',async t
   assert.match(review().stderr,/ignore changes/)
 })
 
+test('calculates changed line coverage from an lcov file kept outside the project',async t=>{
+  const {dir,home,project,review,saved}=await setup(t)
+  writeFileSync(join(home,'policy.json'),JSON.stringify({version:1,requiredChecks:['snapshot'],requireAISOC:false,minimumChangedLineCoverage:50}))
+  const lcov=join(dir,'lcov.info')
+  writeFileSync(lcov,'SF:add.js\nDA:1,2\nend_of_record\nSF:'+join(project,'new file.js')+'\nDA:1,0\nend_of_record\n')
+  utimesSync(lcov,new Date(),new Date(Date.now()+60000))
+  writeFileSync(join(dir,'links.json'),JSON.stringify({[criterion]:'adds two numbers'}))
+  const r=review('--links',join(dir,'links.json'),'--lcov',lcov)
+  assert.match(r.stderr,/Coverage: 1 of 2 changed lines/)
+  assert.doesNotMatch(r.stdout,/Changed line coverage/)
+  assert.deepEqual(JSON.parse(readFileSync(saved('coverage.json'),'utf8')).coverage,{covered:1,total:2})
+  writeFileSync(join(home,'policy.json'),JSON.stringify({version:1,requiredChecks:['snapshot'],requireAISOC:false,minimumChangedLineCoverage:80}))
+  assert.match(review('--links',join(dir,'links.json'),'--lcov',lcov).stdout,/Changed line coverage/)
+  writeFileSync(join(project,'lcov.info'),'')
+  assert.match(review('--lcov',join(project,'lcov.info')).stderr,/outside the project/)
+})
+
 test('explains a missing policy',async t=>{
   const {home,review}=await setup(t)
   rmSync(join(home,'policy.json'))
@@ -131,7 +148,8 @@ test('asks a person for the test name, remembers it and serves the dashboard',as
       child.on('exit',()=>fail(Error('exited early '+errors+output)))
     })
     assert.match(errors,/Requirement: add returns the sum/)
-    assert.equal((await fetch(url)).status,200)
+    const shown=await (await fetch(new URL('/api/review',url))).json()
+    assert.deepEqual(shown.history.map(h=>h.workflow),['wf-2'])
   }finally{
     child.kill()
     await stopped

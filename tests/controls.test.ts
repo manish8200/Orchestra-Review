@@ -61,6 +61,8 @@ test('history tracks unique reports, retries, failures and recurring flags',t=>{
  assert.equal(reports[0].hash,id)
  assert.equal(reports[0].failures,1)
  assert.equal(reports[0].retries,1)
+ assert.equal(reports[0].snapshot,demo.snapshot)
+ assert.ok(reports[0].blockers>0)
  assert.ok(reports[0].flags.includes('tests'))
  assert.equal(cli('history','--db',file).length,2)
 })

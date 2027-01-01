@@ -145,7 +145,7 @@ function render(data) {
       ...recurring.map(([flag,n])=>row(flag,null,meta(n+' reports'))),
       !recurring.length?empty('No repeated flags in the saved reports.'):null),
       panel('Review history',...history.map(h=>row(h.workflow,null,
-        meta(h.time+' UTC',h.verified+'/'+h.total+' requirements',h.retries+' retries',h.failures+' failures',
+        meta(h.time+' UTC',h.blockers?h.blockers+' blockers':'No blockers',h.snapshot?'Snapshot '+h.snapshot.slice(0,12):'No snapshot',h.verified+'/'+h.total+' requirements',h.retries+' retries',h.failures+' failures',
           h.durationSeconds===null?'Duration unavailable':h.durationSeconds+'s event span'),
         ()=>openDetails(h.workflow,el('code','path',h.hash),
           panel('Flags',...h.flags.map(x=>el('p','decision',x))),

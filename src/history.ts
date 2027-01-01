@@ -1,13 +1,15 @@
+import {blockers} from './decisions.ts'
 import {database,load,redact} from './storage.ts'
 import type {Review} from './types.ts'
 
 export type Summary = {
   hash:string, workflow:string, time:string, verified:number, total:number,
   retries:number, failures:number, durationSeconds:number|null, flags:string[], decisions:string[]
+  snapshot:string, blockers:number
 }
 export function summarize(r:Review,hash:string,time:string,decisions:string[]):Summary{
   const times=r.events.map(e=>Date.parse(e.time)).filter(Number.isFinite)
-  return {hash,workflow:r.id,time,decisions,
+  return {hash,workflow:r.id,time,decisions,snapshot:r.snapshot,blockers:new Set(blockers(r)).size,
     verified:r.requirements.filter(q=>q.status==='verified').length,total:r.requirements.length,
     retries:r.tasks.reduce((n,t)=>n+Math.max(0,t.attempts-1),0),
     failures:r.tasks.filter(t=>t.status==='failed').length,

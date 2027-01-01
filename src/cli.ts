@@ -35,7 +35,7 @@ async function main(){
   const usage=[
     'orchestra-review --version | init [--policy file] | policy validate [--policy file]',
     'orchestra-review dashboard --demo',
-    'orchestra-review review [--project root] [--run dir] [--base commit] [--links file] [--approve --note text]',
+    'orchestra-review review [--project root] [--run dir] [--base commit] [--links file] [--lcov file] [--approve --note text]',
     'orchestra-review doctor | hooks test PROVIDER | hooks status|install|uninstall PROVIDER --file ABSOLUTE_PATH [--apply]',
     'orchestra-review hooks config|capture claude-code|codex|cursor',
     'orchestra-review correct --project root --workflow ID --task ID --operation ID --library path [--enqueue]',
