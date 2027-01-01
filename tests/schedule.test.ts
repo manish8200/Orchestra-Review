@@ -9,7 +9,7 @@ import {load} from '../src/storage.ts'
 import {worker} from '../src/worker.ts'
 
 function fixture(t){
-  const dir=realpathSync(mkdtempSync(join(tmpdir(),'schedule-')))
+  const dir=realpathSync.native(mkdtempSync(join(tmpdir(),'schedule-')))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const cwd=join(dir,'repo')
   mkdirSync(cwd)
