@@ -41,6 +41,7 @@ async function main(){
     'orchestra-review correct --project root --workflow ID --task ID --operation ID --library path [--enqueue]',
     'orchestra-review updates check|status|enable|disable',
     'orchestra-review schedule run|watch|status|resume --project root [--run dir --policy file --proof file --patch file --aisoc-cli path]',
+    'orchestra-review schedule register|unregister --project root | projects | run|watch|status --all',
     '  --aisoc-cli /absolute/path/to/aisoc.mjs runs local scans on the supplied patch',
     'orchestra-review dashboard|report|html|mcp|import|validate|request|decide <run-dir> [--proof file] [--project root] [--patch file]',
     '  [--policy file --aisoc file] [--db file] [--history] [--port number]',

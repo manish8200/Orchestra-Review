@@ -24,6 +24,14 @@ From the project root, try one cycle before leaving a worker running.
 
 The foreground worker waits 60 seconds after each completed cycle by default. Pick 10–86400 seconds. Ctrl+C stops it. It reads up to 100 tickets per cycle. Invalid tickets stay pending. `run` exits 1 for them, and `watch` reports them and continues. A ticket is removed only after a successful local database write. Multiple stops can refer to the same cumulative session stream. Identical reports deduplicate by content hash. Keep the private review store outside the project.
 
+To supervise several projects with one worker, register each once. `--all` processes their hook records in turn. A project that fails, is busy or has exhausted its retries is reported and the others continue. `--run` and the evidence flags still need `--project`.
+
+    orchestra-review schedule register --project /path/to/first
+    orchestra-review schedule register --project /path/to/second
+    orchestra-review schedule watch --all
+    orchestra-review schedule projects
+    orchestra-review schedule unregister --project /path/to/first
+
 To include an Orchestra workflow, pass a specific run and evidence. Substitute real paths. The same flags work with watch. Start a new worker when selecting a new run. The command reads its inputs again each cycle.
 
     orchestra-review schedule run --project . --run .orchestra/state/wf-ID --policy /trusted/policy.json --proof /trusted/proof.json --patch /trusted/changes.patch --aisoc-cli /trusted/aisoc/dist/aisoc.mjs --aisoc /trusted/coverage.json
