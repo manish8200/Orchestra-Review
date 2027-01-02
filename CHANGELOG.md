@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-alpha.7 (unreleased)
+
+- `--aisoc-cli` and `review` accept AISOC 0.5.3 in place of 0.5.2. AISOC 0.5.3 only adds retries when its audit database is briefly locked, with no CLI or output changes.
+
 ## 0.9.0-alpha.6 (2027-01-01)
 
 - `review` collects the evidence for a run in one command. It picks the latest finished run, builds the patch from a Git commit, finds AISOC, asks which test proves each requirement and opens the result.

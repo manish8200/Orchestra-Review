@@ -8,7 +8,7 @@ Generate [hook fragments](hooks.md) using the installed CLI. Inspect the paths a
 
 ## Phase 9 · Validate
 
-Run `orchestra-review init` once and `orchestra-review policy validate`. Supply the policy explicitly to a review. If a policy already exists, inspect it before reusing it. For live checks, install the trusted AISOC 0.5.2 bundle outside the repository. Pass the absolute path to dist/aisoc.mjs. Supply the exact approved-base Git diff with --patch and test links with --proof. See [evidence format](verification.md) and [policy](policy.md). A coverage-only file for --aisoc alongside --aisoc-cli contains workflowId, snapshot and coverage with covered and total counts. It must not contain scans. Without required coverage the result stays unverified.
+Run `orchestra-review init` once and `orchestra-review policy validate`. Supply the policy explicitly to a review. If a policy already exists, inspect it before reusing it. For live checks, install the trusted AISOC 0.5.3 bundle outside the repository. Pass the absolute path to dist/aisoc.mjs. Supply the exact approved-base Git diff with --patch and test links with --proof. See [evidence format](verification.md) and [policy](policy.md). A coverage-only file for --aisoc alongside --aisoc-cli contains workflowId, snapshot and coverage with covered and total counts. It must not contain scans. Without required coverage the result stays unverified.
 
 ## Phase 10 · Notify and release
 
