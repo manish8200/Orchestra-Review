@@ -163,7 +163,7 @@ The stricter demo intentionally lacks AISOC scans and coverage. Use one private 
     npm run build
     npm pack --dry-run
 
-The TypeScript CLI runs directly on Node. The UI uses browser DOM APIs and local assets. The npm package targets public access on the alpha tag. Workflow data stays local. GitHub Actions checks the source on pushes and PRs. No release workflow is configured. See [validation](docs/validation.md) and the versioned report contract in src/types.ts.
+The TypeScript CLI runs directly on Node. The UI uses browser DOM APIs and local assets. The npm package targets public access on the alpha tag. Workflow data stays local. GitHub Actions checks the source on pushes and PRs. Publishing a GitHub prerelease runs the npm release workflow; see [release](docs/release.md). See [validation](docs/validation.md) and the versioned report contract in src/types.ts.
 
 ## License
 
