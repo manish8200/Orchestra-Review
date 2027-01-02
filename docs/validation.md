@@ -6,7 +6,7 @@ This is an alpha for engineering review. Use Node.js 24.12 or later. Run npm ci 
 |---|---|---|
 | 0–3 | Local CLI, evidence, SQLite, requirements and dashboard | Unsigned inputs and manual test links |
 | 4 | Function and complexity hints, paired Git hunks | Text heuristics, no whole-program analysis |
-| 5 | Configurable gates, changed-line coverage and AISOC decision import | Pinned local AISOC 0.5.2 or trusted external evidence required |
+| 5 | Configurable gates, changed-line coverage and AISOC decision import | Pinned local AISOC 0.5.3 or trusted external evidence required |
 | 6 | Overlap, contract mismatch, duplication and dependency checks | No reliable per-line agent attribution or proof of semantic equivalence |
 | 7 | Local decisions, targeted requests, retry checks and fresh validation | Actual correction and test execution stay in Orchestra |
 | 8 | Five import adapters, SDK and read-only MCP summary | Optional local hooks for Claude Code, Cursor and Codex require client setup |

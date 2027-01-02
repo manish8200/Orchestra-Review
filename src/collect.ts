@@ -145,7 +145,7 @@ export async function collect(args:string[]){
   }
 
   const cli=v['aisoc-cli']??findAisoc(project)
-  if(!cli)console.error('AISOC was not found on PATH. Install @manish8200/aisoc@0.5.2 or pass --aisoc-cli.')
+  if(!cli)console.error('AISOC was not found on PATH. Install @manish8200/aisoc@0.5.3 or pass --aisoc-cli.')
   const report=await buildReport(run,{project,policy,proof,patch:patchFile,aisoc:coverage,'aisoc-cli':cli})
   const db=v.db??join(store,'reviews.sqlite')
   const hash=save(db,report)

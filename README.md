@@ -10,7 +10,7 @@ Try it with synthetic data. Requires Node.js 24.12 or later.
 npx @manish8200/orchestra-review@alpha dashboard --demo
 ```
 
-This is an alpha (0.9.0-alpha.6). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+This is an alpha (0.9.0-alpha.7). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Works with
 
@@ -49,7 +49,7 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm pack
-npm install -g ./manish8200-orchestra-review-0.9.0-alpha.6.tgz
+npm install -g ./manish8200-orchestra-review-0.9.0-alpha.7.tgz
 orchestra-review --version
 ```
 
@@ -71,7 +71,7 @@ From your project root, after a run finishes (0.9.0-alpha.6 or newer):
 orchestra-review review
 ```
 
-It takes the latest run, builds the patch against `HEAD` including new files, runs AISOC if `@manish8200/aisoc@0.5.2` is on PATH, and uses the policy from step 2. For each requirement it asks which test proves it. It cannot check that the named test does. Press Enter to leave a requirement unproven. It lists what blocks approval and opens the dashboard, where History shows each saved review of this run with its snapshot, blocker count and your decisions.
+It takes the latest run, builds the patch against `HEAD` including new files, runs AISOC if `@manish8200/aisoc@0.5.3` is on PATH, and uses the policy from step 2. For each requirement it asks which test proves it. It cannot check that the named test does. Press Enter to leave a requirement unproven. It lists what blocks approval and opens the dashboard, where History shows each saved review of this run with its snapshot, blocker count and your decisions.
 
 - `--base <commit>` is needed if commits were made during the run.
 - `--links <file>` answers the test questions without a terminal, as `{"requirement text": "test name"}`.
